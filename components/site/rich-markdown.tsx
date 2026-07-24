@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Components } from "react-markdown";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -6,6 +7,22 @@ import rehypeHighlight from "rehype-highlight";
 import { CodeBlock } from "@/components/site/code-block";
 import { Mermaid } from "@/components/site/mermaid";
 import { slugify } from "@/lib/utils";
+
+// Mirrors the remotePatterns hostnames in next.config.ts. Body images that
+// land on one of these hosts came from the R2 uploader and can safely go
+// through the Next image optimizer; anything else (a pasted external URL)
+// falls back to a plain <img> since the optimizer would reject an
+// unlisted host.
+const OPTIMIZABLE_IMAGE_HOSTS = [/\.r2\.dev$/, /\.r2\.cloudflarestorage\.com$/];
+
+function isOptimizableImageSrc(src: string): boolean {
+  try {
+    const { hostname } = new URL(src);
+    return OPTIMIZABLE_IMAGE_HOSTS.some((pattern) => pattern.test(hostname));
+  } catch {
+    return false;
+  }
+}
 
 type HastNode = {
   type?: string;
@@ -124,18 +141,34 @@ export const richMarkdownComponents: Components = {
   // broken src from blowing up the layout.
   img: ({ src, alt, title }) => {
     const caption = (typeof title === "string" && title) || alt || "";
+    const url = typeof src === "string" ? src : "";
+    const imgClassName =
+      "block h-auto max-h-[640px] w-full border-[3px] border-ink object-contain shadow-brut";
     return (
       <figure className="mt-6 first:mt-0">
-        {/* Plain <img> so users can paste any URL — the Next image optimizer's
-            allowlist would block external hosts the admin hasn't whitelisted. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={typeof src === "string" ? src : ""}
-          alt={alt ?? ""}
-          loading="lazy"
-          decoding="async"
-          className="block h-auto max-h-[640px] w-full border-[3px] border-ink object-contain shadow-brut"
-        />
+        {isOptimizableImageSrc(url) ? (
+          // R2-hosted upload — route through the Next image optimizer so it's
+          // resized and edge-cached like the cover image.
+          <Image
+            src={url}
+            alt={alt ?? ""}
+            width={1600}
+            height={900}
+            sizes="(min-width: 768px) 720px, 100vw"
+            className={imgClassName}
+          />
+        ) : (
+          // Pasted external URL — the optimizer's host allowlist would reject
+          // it, so fall back to a plain <img>.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={url}
+            alt={alt ?? ""}
+            loading="lazy"
+            decoding="async"
+            className={imgClassName}
+          />
+        )}
         {caption ? (
           <figcaption className="mt-2 text-center font-mono text-xs text-muted-brut">
             {caption}
