@@ -34,7 +34,7 @@ export async function SiteFooter() {
             © {YEAR} Anjan Vikas Reddy
           </p>
           <p className="mt-1 font-body text-sm text-ink-fixed/70">
-            Built deliberately. Hosted on Fly + Vercel.
+            Built deliberately. Hosted on Cloud Run + Vercel.
           </p>
         </div>
 

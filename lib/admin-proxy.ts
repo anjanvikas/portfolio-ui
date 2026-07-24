@@ -2,7 +2,7 @@
 //
 // The admin JWT lives in an httpOnly cookie owned by Next.js (see lib/auth.ts),
 // so client JavaScript can never read it — and in production Next.js (Vercel)
-// and the Go API (Fly.io) sit on different domains, so the cookie would not be
+// and the Go API (Cloud Run) sit on different domains, so the cookie would not be
 // sent cross-origin anyway. Admin pages therefore fetch same-origin Route
 // Handlers, which read the cookie here and forward the token to the Go API as
 // an Authorization: Bearer header. This is the same pattern the login/logout

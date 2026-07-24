@@ -1,6 +1,6 @@
 // Shared auth-cookie constants for the admin session.
 // The cookie is owned by the Next.js app, not the Go API — Next.js and the API
-// live on different domains in production (Vercel + Fly.io), so the API
+// live on different domains in production (Vercel + Cloud Run), so the API
 // returns the JWT in a JSON body and the Next.js route handlers attach it as
 // an httpOnly cookie scoped to the frontend domain. The proxy reads this
 // cookie to gate /admin/*.

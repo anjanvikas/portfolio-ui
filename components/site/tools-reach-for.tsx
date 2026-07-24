@@ -7,7 +7,7 @@ const TOOLS = [
   "Postgres",
   "Python",
   "Docker",
-  "Fly.io",
+  "Cloud Run",
   "Vercel",
 ] as const;
 

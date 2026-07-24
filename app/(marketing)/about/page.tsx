@@ -4,12 +4,7 @@ import { ArrowDown } from "lucide-react";
 import { ExperienceTimeline } from "@/components/site/experience-timeline";
 import { MarkdownSection } from "@/components/site/markdown-section";
 import { TestimonialsStrip } from "@/components/site/testimonials-strip";
-import {
-  browserAPIBase,
-  fetchExperience,
-  fetchProfile,
-  fetchTestimonials,
-} from "@/lib/api";
+import { fetchExperience, fetchProfile, fetchTestimonials } from "@/lib/api";
 import { ProfilePhoto } from "@/components/site/profile-photo";
 
 export const metadata: Metadata = {
@@ -46,7 +41,7 @@ export default async function AboutPage() {
             </p>
             <MarkdownSection body={profile.bio} />
             <a
-              href={`${browserAPIBase()}/api/v1/profile/resume`}
+              href={profile.resume_url}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-6 inline-flex items-center justify-center gap-2 border-2 border-ink-fixed bg-accent px-7 py-3 font-display text-sm font-bold uppercase tracking-wider text-ink-fixed shadow-brut-fixed transition-[transform,box-shadow] duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brut-fixed-hover active:translate-x-0.5 active:translate-y-0.5 active:shadow-brut-fixed-press"

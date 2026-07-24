@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       // Public dev URL of the R2 bucket (SCRUM-76). Production custom domain
-      // gets bound at the Fly.io cutover (SCRUM-55) — add its hostname here then.
+      // gets bound at the Cloud Run cutover (SCRUM-55) — add its hostname here then.
       {
         protocol: "https",
         hostname: "*.r2.dev",

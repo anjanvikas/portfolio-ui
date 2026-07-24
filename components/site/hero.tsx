@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowDown } from "lucide-react";
 
-import { browserAPIBase, type Profile, type SocialLink } from "@/lib/api";
+import { type Profile, type SocialLink } from "@/lib/api";
 import { HeroAvatar } from "@/components/site/hero-avatar";
 
 const HERO_SOCIAL_KEYS = ["github", "linkedin"] as const;
@@ -11,11 +11,10 @@ function findSocial(links: SocialLink[], name: string): SocialLink | undefined {
 }
 
 // Hero. Side-by-side avatar + text at md+, stacked at <md. Avatar circle has
-// a 3px ink border + hard brut shadow. CV button links to the API's resume
-// endpoint which 302s to the live PDF URL.
+// a 3px ink border + hard brut shadow. CV button links straight to the
+// public R2 URL (no backend hop) so it's edge-cacheable and doesn't depend
+// on the API being up.
 export function Hero({ profile }: { profile: Profile }) {
-  const cvHref = `${browserAPIBase()}/api/v1/profile/resume`;
-
   return (
     <section className="bg-paper">
       <div className="mx-auto max-w-6xl px-5 pt-10 pb-12 md:px-6 md:pt-20 md:pb-24">
@@ -37,7 +36,7 @@ export function Hero({ profile }: { profile: Profile }) {
 
             <div className="mt-8 flex w-full flex-col gap-3 md:mt-10 md:w-auto md:flex-row md:items-center md:gap-4">
               <a
-                href={cvHref}
+                href={profile.resume_url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 border-2 border-ink-fixed bg-accent px-6 py-3 font-display text-sm font-bold uppercase tracking-wider text-ink-fixed shadow-brut-fixed transition-[transform,box-shadow] duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brut-fixed-hover active:translate-x-0.5 active:translate-y-0.5 active:shadow-brut-fixed-press md:px-7"
