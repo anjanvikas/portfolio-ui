@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import { Space_Grotesk, Fraunces, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-// Runs synchronously before first paint to set the `.dark` class from the
-// persisted choice (or the OS preference when none) — prevents a flash of the
-// wrong theme. Kept inline + minified so it's part of the static HTML and never
-// forces a page to render dynamically. Mirrors the logic in ThemeProvider.
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}})();`;
+// Dark mode is disabled site-wide (forced light). This script actively strips
+// any stale `dark` class/localStorage choice from a prior visit so returning
+// visitors don't get stuck in dark mode. Kept inline so it runs before paint.
+const themeScript = `(function(){try{document.documentElement.classList.remove('dark');localStorage.removeItem('theme')}catch(e){}})();`;
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
