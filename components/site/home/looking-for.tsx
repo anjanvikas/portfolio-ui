@@ -1,0 +1,121 @@
+"use client";
+
+import { useState } from "react";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { PillButton } from "../parts/pill-button";
+import { SCENE_PANELS } from "./scene-panels";
+
+const TINTS = ["bg-sticky-sky", "bg-sticky", "bg-sticky-pink"] as const;
+
+// "What I'm looking for": ticking a box draws a panel; all three reveal the
+// "Let's chat" CTA. The reveal is plain conditional rendering (AC3), never
+// gated on animation events.
+export function LookingFor({
+  items,
+}: {
+  items: readonly { label: string; sub: string }[];
+}) {
+  const [done, setDone] = useState<boolean[]>(() => items.map(() => false));
+  const allDone = done.every(Boolean);
+  const toggle = (k: number) =>
+    setDone((d) => d.map((v, i) => (i === k ? !v : v)));
+
+  return (
+    <div className="flex flex-wrap gap-8 rounded-[18px] border-2 border-ink bg-sheet p-6 md:gap-10 md:p-11">
+      <div className="min-w-0 flex-[1_1_340px]">
+        <h2 className="font-display text-[32px] font-extrabold text-ink md:text-[40px]">
+          What I&rsquo;m looking for
+        </h2>
+        <p className="mt-2.5 mb-6 font-hand text-[26px] text-pencil">
+          tick the boxes — each one draws a bit of the{" "}
+          <span className="whitespace-nowrap">
+            picture
+            <span aria-hidden="true" className="hidden lg:inline">
+              {" →"}
+            </span>
+          </span>
+        </p>
+        <ul className="flex flex-col gap-3.5">
+          {items.map((item, k) => (
+            <li key={item.label}>
+              <button
+                type="button"
+                aria-pressed={done[k]}
+                onClick={() => toggle(k)}
+                className={cn(
+                  "flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-[14px] border-2 border-ink px-[18px] py-3 text-left font-display text-lg font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:text-xl",
+                  done[k] ? TINTS[k % TINTS.length] : "bg-sheet",
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex size-[30px] shrink-0 -rotate-3 items-center justify-center rounded-md border-[2.5px] border-ink bg-sheet"
+                >
+                  {done[k] && (
+                    <Check
+                      strokeWidth={3.4}
+                      className="size-[22px] text-pin-green motion-safe:animate-pop"
+                    />
+                  )}
+                </span>
+                <span>
+                  {item.label}
+                  <span className="block text-[15px] font-normal text-pencil">
+                    {item.sub}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div role="status" aria-live="polite">
+          {allDone && (
+            <div className="mt-[26px] flex flex-wrap items-center gap-4 motion-safe:animate-pop">
+              <PillButton
+                variant="primary"
+                size="lg"
+                href="/contact"
+                className="shadow-[0_3px_0_0_var(--highlight-pink)]"
+              >
+                Sounds like you? Let&rsquo;s chat
+              </PillButton>
+              <span aria-hidden="true" className="font-hand text-2xl">
+                picture complete ✿
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div
+        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+        className="grid min-w-0 flex-[1_1_420px] gap-3.5"
+      >
+        {items.map((_, k) => {
+          const Panel = SCENE_PANELS[k % SCENE_PANELS.length];
+          return (
+          <div
+            key={k}
+            className={cn(
+              "relative min-h-[180px] overflow-hidden rounded-xl border-2 border-ink md:min-h-[300px]",
+              TINTS[k % TINTS.length],
+            )}
+          >
+            {done[k] ? (
+              <Panel />
+            ) : (
+              <p
+                aria-hidden="true"
+                className="absolute inset-0 flex items-center justify-center p-3 text-center font-hand text-[22px] text-pencil"
+              >
+                panel {k + 1}
+              </p>
+            )}
+          </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
