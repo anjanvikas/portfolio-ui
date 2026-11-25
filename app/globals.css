@@ -4,14 +4,48 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Notebook design system (F19). Source: docs/design/notebook-redesign.md,
+   tokens documented in docs/design-tokens.md. */
+
+@theme {
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 @theme inline {
+  /* ---- Fonts ---- */
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-hand: var(--font-caveat), cursive;
+  --leading-rule: var(--rule);
+
+  /* ---- NEW notebook tokens ---- */
+  --color-sheet: var(--sheet);
+  --color-ink-body: var(--ink-body);
+  --color-pencil: var(--pencil);
+  --color-highlight-yellow: var(--highlight-yellow);
+  --color-highlight-sky: var(--highlight-sky);
+  --color-highlight-pink: var(--highlight-pink);
+  --color-highlight-mint: var(--highlight-mint);
+  --color-rule-blue: var(--rule-blue);
+  --color-margin-red: var(--margin-red);
+  --color-pen-red: var(--pen-red);
+  --color-pen-blue: var(--pen-blue);
+  --color-pin-red: var(--pin-red);
+  --color-sticky: var(--sticky);
+  --color-cork: var(--cork);
+  --color-cork-frame: var(--cork-frame);
+  --color-code: var(--code);
+  --shadow-paper: 0 1px 2px rgb(31 27 22 / 0.08), 0 2px 6px rgb(31 27 22 / 0.06);
+  --shadow-lift: 0 10px 18px -6px rgb(31 27 22 / 0.22), 0 3px 6px rgb(31 27 22 / 0.1);
+  --shadow-pill: 0 3px 0 0 var(--highlight-yellow);
+  --radius-card: 0.5rem;
+
+  /* ---- Shared (shadcn) mappings ---- */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-space-grotesk);
-  --font-display: var(--font-space-grotesk);
-  --font-body: var(--font-fraunces);
-  --font-mono: var(--font-jetbrains-mono);
-  --font-heading: var(--font-space-grotesk);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -29,15 +63,8 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-accent-2: var(--accent-2);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
-  --color-ink: var(--ink);
-  --color-paper: var(--paper);
-  --color-paper-2: var(--paper-2);
-  --color-muted-brut: var(--muted-brut);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
@@ -46,6 +73,8 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -53,14 +82,17 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* ---- DEPRECATED aliases — delete in phase 9 ---- */
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-paper-2: var(--paper-2);
+  --color-muted-brut: var(--muted-brut);
   --shadow-brut: 4px 4px 0 0 var(--ink);
   --shadow-brut-lg: 6px 6px 0 0 var(--ink);
   --shadow-brut-hover: 8px 8px 0 0 var(--ink);
   --shadow-brut-press: 2px 2px 0 0 var(--ink);
-
-  /* Fixed brand anchors — these do NOT theme-flip. Used by the deliberate
-     contrast bands and on the chartreuse accent, where the surface is a fixed
-     island and must keep dark text/light chips in both modes. */
   --color-ink-fixed: var(--ink-fixed);
   --color-paper-fixed: var(--paper-fixed);
   --color-paper-2-fixed: var(--paper-2-fixed);
@@ -73,114 +105,178 @@
 }
 
 :root {
-  /* Brutalist palette — source of truth (see docs/design-tokens.md) */
-  --ink: #0E0E10;
-  --paper: #FAFAF5;
-  --paper-2: #F0EFE6;
-  --accent: #C6FF3D;
+  /* ---- NEW notebook palette (light) ---- */
+  --paper: #fbf7ee;
+  --sheet: #fffdf8;
+  --ink: #1f1b16;
+  --ink-body: #2a251f;
+  --pencil: #5e574d;
+  --highlight-yellow: #ffe27a;
+  --highlight-sky: #a8d8ff;
+  --highlight-pink: #ffc4e1;
+  --highlight-mint: #bdebc8;
+  --rule-blue: #dce8f5;
+  --margin-red: #f0a5a5;
+  --pen-red: #c0392b;
+  --pen-blue: #3b6fb6;
+  --pin-red: #e2574c;
+  --sticky: #fff3a8;
+  --cork: #c99e6e;
+  --cork-frame: #a97b4b;
+  --paper-dot: #d9cfbd;
+  --graph-line: #eae2d3;
+  --code: #1f1b16;
+  --rule: 36px;
+
+  /* motion presets */
+  --motion-hop: 220ms;
+  --motion-lift: 320ms;
+  --motion-pop: 420ms;
+  --motion-wobble: 500ms;
+
+  /* ---- DEPRECATED aliases (old brutalist names) — delete in phase 9 ---- */
+  --paper-2: var(--sheet);
+  --muted-brut: var(--pencil);
+  --accent: var(--highlight-yellow);
   --accent-foreground: var(--ink);
-  --accent-2: #FF5C8A;
-  --muted-brut: #6B6B70;
+  --accent-2: var(--pen-red);
+  --band: var(--ink);
+  --band-foreground: var(--paper);
+  /* -fixed never follow .dark, so they are literals */
+  --ink-fixed: #1f1b16;
+  --paper-fixed: #fbf7ee;
+  --paper-2-fixed: #fffdf8;
+  --muted-brut-fixed: #5e574d;
 
-  /* Non-flipping versions of the brutalist anchors (see @theme inline above).
-     The contrast bands and accent surfaces are fixed islands — they read the
-     same in light and dark, so their fills/borders/shadows must not invert. */
-  --ink-fixed: #0E0E10;
-  --paper-fixed: #FAFAF5;
-  --paper-2-fixed: #F0EFE6;
-  --muted-brut-fixed: #6B6B70;
-  --band: #0E0E10;
-  --band-foreground: #FAFAF5;
-
-  /* shadcn defaults — kept so admin Button + form still render correctly */
+  /* shadcn vars mapped to notebook tokens */
   --background: var(--paper);
   --foreground: var(--ink);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --card: var(--sheet);
+  --card-foreground: var(--ink);
+  --popover: var(--sheet);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--sheet);
+  --secondary: var(--sheet);
+  --secondary-foreground: var(--ink);
+  --muted: color-mix(in oklab, var(--ink) 6%, var(--paper));
+  --muted-foreground: var(--pencil);
+  --destructive: var(--pen-red);
+  --border: color-mix(in oklab, var(--ink) 18%, transparent);
+  --input: color-mix(in oklab, var(--ink) 18%, transparent);
+  --ring: var(--pencil);
+  --chart-1: var(--ink);
+  --chart-2: var(--pencil);
+  --chart-3: var(--highlight-sky);
+  --chart-4: var(--highlight-mint);
+  --chart-5: var(--highlight-pink);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: var(--sheet);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--ink);
+  --sidebar-primary-foreground: var(--sheet);
+  --sidebar-accent: var(--highlight-yellow);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
+/* DORMANT — dark mode is force-off (layout.tsx themeScript strips .dark).
+   Values from notebook-redesign.md Dark mode table; enabled in phase 10.
+   -fixed tokens deliberately stay literal light values. */
 .dark {
-  --ink: #FAFAF5;
-  --paper: #0E0E10;
-  --paper-2: #1A1A1D;
-  --muted-brut: #8A8A90;
-
-  /* The contrast band must NOT invert to white in dark mode (that produced a
-     glaring block). Lift it just above the page bg so it still reads as a
-     panel. ink-fixed / paper-fixed / paper-2-fixed / muted-brut-fixed are
-     deliberately left at their :root values — they never flip. */
-  --band: #1C1C20;
-
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --paper: #15171c;
+  --sheet: #1d2027;
+  --ink: #ece7de;
+  --ink-body: #dcd6cb;
+  --pencil: #a9a39a;
+  --border: #454b58;
+  --input: #454b58;
+  --primary: #f2d16b;
+  --primary-foreground: #15171c;
+  --highlight-yellow: rgb(242 209 107 / 0.38);
+  --sticky: #e3d58a;
+  --code: #0f1115;
+  /* Deprecated aliases that must stay dark/lamp-yellow so bands and accent
+     surfaces don't go light when dark mode returns. */
+  --band: #0f1115;
+  --band-foreground: #ece7de;
+  --accent: #f2d16b;
+  /* TODO phase 10: sky/pink/mint glows, rule-blue, margin-red, cork, pen-red, shadows */
 }
 
-/* Theme-swap motion budget (design-tokens.md §8): animate color/background
-   only, 100ms linear, no easing — and disable entirely under
-   prefers-reduced-motion. The pre-paint script sets the theme before first
-   paint, so this only fires on an actual toggle, never on load/navigation.
-   Element-level Tailwind transition utilities (buttons, cards) out-specify this
-   `*` rule and keep their own transform/shadow transitions. */
-@media (prefers-reduced-motion: no-preference) {
-  *,
-  *::before,
-  *::after {
-    transition: background-color 100ms linear, border-color 100ms linear,
-      color 100ms linear, fill 100ms linear;
-  }
+/* ---- Paper utilities (pure gradients, no images) ---- */
+@utility paper-dots {
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--paper-dot) 1.2px, transparent 1.6px);
+  background-size: 26px 26px;
+}
+
+@utility paper-ruled {
+  --paper-margin-x: 3.5rem;
+  --paper-margin-color: transparent;
+  background-color: var(--sheet);
+  background-image:
+    linear-gradient(
+      to right,
+      transparent calc(var(--paper-margin-x) - 1px),
+      var(--paper-margin-color) calc(var(--paper-margin-x) - 1px)
+        calc(var(--paper-margin-x) + 1px),
+      transparent calc(var(--paper-margin-x) + 1px)
+    ),
+    linear-gradient(
+      to bottom,
+      transparent calc(var(--rule) - 1px),
+      var(--rule-blue) calc(var(--rule) - 1px)
+    );
+  background-size:
+    100% 100%,
+    100% var(--rule);
+  background-repeat: no-repeat, repeat;
+  background-attachment: local;
+}
+
+@utility paper-margin {
+  --paper-margin-color: var(--margin-red);
+}
+
+@utility paper-graph {
+  background-color: var(--sheet);
+  background-image:
+    linear-gradient(var(--graph-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--graph-line) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@utility paper-cork {
+  background-color: var(--cork);
+  background-image:
+    radial-gradient(rgb(80 50 20 / 0.22) 1.4px, transparent 1.6px),
+    radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1.4px);
+  background-size:
+    14px 14px,
+    9px 9px;
+  background-position:
+    0 0,
+    5px 7px;
+}
+
+/* ---- Motion utilities ---- */
+@utility duration-hop {
+  transition-duration: var(--motion-hop);
+}
+@utility duration-lift {
+  transition-duration: var(--motion-lift);
+}
+@utility duration-pop {
+  transition-duration: var(--motion-pop);
+}
+@utility duration-wobble {
+  transition-duration: var(--motion-wobble);
+}
+@utility motion-spring {
+  transition-timing-function: var(--ease-spring);
+  transition-duration: var(--motion-lift);
 }
 
 @layer base {
@@ -194,7 +290,14 @@
   html {
     @apply font-sans;
   }
+  ::selection {
+    background: var(--highlight-yellow);
+    color: var(--ink);
+  }
 }
+
+/* DEPRECATED (phase 6): the .hljs theme below still uses the old chartreuse/pink
+   hex; the code printout is re-themed with the notebook tokens in phase 6. */
 
 /* highlight.js token theme for the blog code slab. The slab is always dark
    (see CodeBlock / design-tokens.md §11), so these colors are fixed rather than
@@ -253,4 +356,20 @@
 }
 .hljs-strong {
   font-weight: 700;
+}
+
+/* Reduced motion: state changes become instant. Static tilts are kept; every
+   motion transform must use `motion-safe:` (see docs/design-tokens.md). Applies
+   only under the user's OS preference; animation is on by default. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }
