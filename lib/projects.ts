@@ -1,5 +1,3 @@
-import type { ProjectCard } from "@/lib/api";
-
 import type { PinColor } from "@/components/site/parts/push-pin";
 export type SlotTint = "sky" | "yellow" | "pink" | "mint";
 
@@ -28,7 +26,10 @@ export function projectYear(publishedAt: string | null | undefined): string | nu
   return m ? m[0] : null;
 }
 
-export function buildTabs(projects: ProjectCard[]): Tab[] {
+/** Anything with a tag list (projects, posts) can be tabbed. */
+type Tagged = { tags: readonly string[] | null | undefined };
+
+export function buildTabs(projects: readonly Tagged[]): Tab[] {
   const counts = new Map<string, Tab>();
   for (const p of projects) {
     for (const t of uniqueTags(p.tags)) {
@@ -44,7 +45,7 @@ export function buildTabs(projects: ProjectCard[]): Tab[] {
   return [{ label: "All", key: ALL_KEY, count: projects.length }, ...tags];
 }
 
-export function matchesTab(project: ProjectCard, key: string): boolean {
+export function matchesTab(project: Tagged, key: string): boolean {
   if (key === ALL_KEY) return true;
   return uniqueTags(project.tags).some((t) => t.toLowerCase() === key);
 }

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Bold, Code, FileUp, Heading, Image as ImageIcon, Italic, Quote, X } from "lucide-react";
 
 import { ImagePicker } from "@/components/admin/image-picker";
-import { PostBody } from "@/components/site/post-body";
+import { Markdown } from "@/components/site/markdown/markdown";
 import { convertDocx } from "@/lib/admin-assets";
 import {
   ApiError,
@@ -562,7 +562,10 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
             Preview
           </p>
           {body.trim() ? (
-            <PostBody body={body} />
+            // Same reading density as /blog/[slug], on a clipped ruled sheet.
+            <div className="overflow-clip rounded-[6px] border-[1.5px] border-ink bg-sheet px-6 py-6">
+              <Markdown density="reading" body={body} />
+            </div>
           ) : (
             <p className="font-body text-muted-brut">Nothing to preview yet.</p>
           )}

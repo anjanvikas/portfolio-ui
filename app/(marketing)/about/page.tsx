@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ArrowDown } from "lucide-react";
 
 import { ExperienceTimeline } from "@/components/site/experience-timeline";
-import { MarkdownSection } from "@/components/site/markdown-section";
+import { Markdown } from "@/components/site/markdown/markdown";
 import { TestimonialsStrip } from "@/components/site/testimonials-strip";
 import { fetchExperience, fetchProfile, fetchTestimonials } from "@/lib/api";
 import { ProfilePhoto } from "@/components/site/profile-photo";
@@ -39,7 +39,7 @@ export default async function AboutPage() {
             <p className="font-display text-lg font-semibold text-ink md:text-xl">
               {profile.headline}
             </p>
-            <MarkdownSection body={profile.bio} />
+            <Markdown density="compact" body={profile.bio} />
             <a
               href={profile.resume_url}
               target="_blank"

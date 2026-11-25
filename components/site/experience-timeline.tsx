@@ -4,7 +4,7 @@ import type { Components } from "react-markdown";
 import type { Experience } from "@/lib/api";
 
 // Compact markdown map for an experience entry's description — a few short
-// paragraphs / lists, no headings. Lighter than the project-body MarkdownSection
+// paragraphs / lists, no headings. Lighter than the project-body Markdown (compact density)
 // (no top margins, smaller type) so it sits tight inside a timeline row.
 const descComponents: Components = {
   p: ({ children }) => (

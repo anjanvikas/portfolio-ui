@@ -79,6 +79,7 @@
   --color-cork: var(--cork);
   --color-cork-frame: var(--cork-frame);
   --color-code: var(--code);
+  --color-code-ink: var(--code-ink);
   --shadow-paper: 0 1px 2px rgb(31 27 22 / 0.08), 0 2px 6px rgb(31 27 22 / 0.06);
   --shadow-lift: 0 10px 18px -6px rgb(31 27 22 / 0.22), 0 3px 6px rgb(31 27 22 / 0.1);
   --shadow-pill: 0 3px 0 0 var(--highlight-yellow);
@@ -368,20 +369,58 @@
   }
 }
 
-/* DEPRECATED (phase 6): the .hljs theme below still uses the old chartreuse/pink
-   hex; the code printout is re-themed with the notebook tokens in phase 6. */
+/* ---- Notebook markdown (SCRUM-110) ---- */
 
-/* highlight.js token theme for the blog code slab. The slab is always dark
-   (see CodeBlock / design-tokens.md §11), so these colors are fixed rather than
-   tied to the theme-swapping ink/paper vars. Brand-tinted: chartreuse keywords,
-   pink strings, muted comments. */
+/* Rule-alignment for the blog reading density. Every text block paints its own
+   ruling from its own top (a 1px rule at the bottom of each --rule cell) and
+   uses padding-bottom (not margin) so the ruling continues through the gap. The
+   border-image outset stretches the lines across the whole sheet; the sheet
+   clips the overflow (overflow: clip). Taped code, callouts, images and Mermaid
+   have arbitrary heights, so they can never push later text off a rule. */
+.md-ruled {
+  padding-bottom: var(--rule);
+  border: 0 solid transparent;
+  border-image: repeating-linear-gradient(
+      transparent 0 calc(var(--rule) - 1px),
+      var(--rule-blue) calc(var(--rule) - 1px) var(--rule)
+    )
+    fill 0 / 0 / 0 100vw;
+}
+/* Nested blocks (list items, footnote paragraphs) belong to their parent's ruling. */
+.md-ruled .md-ruled {
+  border-image-source: none;
+  padding-bottom: 0;
+}
+/* Inside a sticky-note callout the lines would spill out of the note: no ruling there. */
+.md-callout .md-ruled {
+  border-image-source: none;
+  padding-bottom: var(--rule);
+}
+.md-callout .md-ruled:last-child {
+  padding-bottom: 0;
+}
+
+/* Code printout palette. Literals, not the theme-flipping tokens: the printout
+   stays a dark sheet in dark mode too (SCRUM-114). Each colour is >= 4.5:1 on
+   --code (#1f1b16); see design-tokens.md. */
+:root {
+  --code-ink: #f3ede1;
+  --code-comment: #a39a8b;
+  --code-keyword: #ffe27a;
+  --code-string: #ffc4e1;
+  --code-number: #a8d8ff;
+  --code-title: #bdebc8;
+}
+
 .hljs {
-  color: #fafaf5;
+  color: var(--code-ink);
   background: transparent;
 }
 .hljs-comment,
-.hljs-quote {
-  color: #6b6b70;
+.hljs-quote,
+.hljs-meta,
+.hljs-tag {
+  color: var(--code-comment);
   font-style: italic;
 }
 .hljs-keyword,
@@ -389,39 +428,34 @@
 .hljs-built_in,
 .hljs-literal,
 .hljs-type {
-  color: #c6ff3d;
+  color: var(--code-keyword);
 }
 .hljs-string,
 .hljs-regexp,
 .hljs-addition,
 .hljs-attribute,
 .hljs-meta .hljs-string {
-  color: #ff5c8a;
+  color: var(--code-string);
 }
 .hljs-number,
 .hljs-symbol,
 .hljs-bullet,
 .hljs-template-variable,
 .hljs-variable {
-  color: #ffb38a;
+  color: var(--code-number);
 }
 .hljs-title,
 .hljs-section,
 .hljs-name,
 .hljs-selector-id,
 .hljs-selector-class {
-  color: #7fd4ff;
+  color: var(--code-title);
   font-weight: 600;
 }
 .hljs-attr,
 .hljs-property,
 .hljs-params {
-  color: #e0dfd6;
-}
-.hljs-meta,
-.hljs-comment.hljs-doctag,
-.hljs-tag {
-  color: #8a8a90;
+  color: var(--code-ink);
 }
 .hljs-emphasis {
   font-style: italic;

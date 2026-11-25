@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { MarkdownSection } from "@/components/site/markdown-section";
+import { Markdown } from "@/components/site/markdown/markdown";
 import { Polaroid } from "@/components/site/parts/polaroid";
 import { BACK_LABEL } from "@/components/site/projects/content";
 import { ProjectIndexCard } from "@/components/site/projects/project-index-card";
@@ -80,9 +80,9 @@ export default async function ProjectDetailPage(
           className="mx-auto w-full max-w-[1200px] scroll-mt-6 px-6 pt-12 pb-20"
         >
           <div className="mx-auto max-w-[760px] rounded-[6px] border-[1.5px] border-ink bg-sheet px-6 py-10 shadow-paper md:px-12 md:py-14">
-            <MarkdownSection body={project.body_overview} />
-            <MarkdownSection body={project.body_why_built} />
-            <MarkdownSection body={project.body_learning} />
+            <Markdown density="compact" body={project.body_overview} />
+            <Markdown density="compact" body={project.body_why_built} />
+            <Markdown density="compact" body={project.body_learning} />
           </div>
         </section>
       )}

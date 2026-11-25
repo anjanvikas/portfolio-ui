@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
-// Copy-to-clipboard button shown top-right of a code slab. Client island so the
-// surrounding code block can stay a server component.
+// Copy-to-clipboard pill on a code printout. Client island so the surrounding
+// code block can stay a server component.
 export function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -14,7 +14,7 @@ export function CopyButton({ text }: { text: string }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      // Clipboard API unavailable (e.g. insecure context) — fail silently.
+      // Clipboard API unavailable (e.g. insecure context): fail silently.
     }
   }
 
@@ -22,14 +22,15 @@ export function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={copy}
-      aria-label={copied ? "Copied" : "Copy code"}
-      className="flex h-8 w-8 items-center justify-center border-2 border-paper/30 bg-paper-2/10 text-paper transition-colors hover:bg-paper/20"
+      className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-sheet px-3 font-mono text-xs text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-code-ink"
     >
       {copied ? (
-        <Check strokeWidth={2.5} className="h-4 w-4 text-accent" />
+        <Check strokeWidth={2.5} className="size-3.5" aria-hidden />
       ) : (
-        <Copy strokeWidth={2.5} className="h-4 w-4" />
+        <Copy strokeWidth={2.5} className="size-3.5" aria-hidden />
       )}
+      <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+      <span className="sr-only"> code</span>
     </button>
   );
 }

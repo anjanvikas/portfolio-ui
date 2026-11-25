@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 
 import { CopyButton } from "@/components/site/copy-button";
+import { Tape } from "@/components/site/parts/tape";
 
-// The dark code slab (dark even in light mode — design-tokens.md §11). Server
-// component: the syntax-highlighted `children` come pre-rendered from
-// rehype-highlight, and the only interactive bit (copy) is a client island.
-// Colors are fixed (not the theme-swapping ink/paper vars) so the slab reads
-// dark regardless of the active color scheme.
+// A taped-in printout. Stays a dark sheet in dark mode too (bg-code/text-code-ink
+// are literal palette tokens; SCRUM-114 keeps it that way). Server component: the
+// highlighted `children` come pre-rendered from rehype-highlight; only the copy
+// button is a client island. The figure itself is never rotated (AC2: the text
+// column does not tilt); only the decorative tape strips are angled, outside the
+// text. Horizontal overflow scrolls inside the <pre>, never the page.
 export function CodeBlock({
   language,
   raw,
@@ -17,16 +19,16 @@ export function CodeBlock({
   children: ReactNode;
 }) {
   return (
-    <div className="my-8 overflow-hidden border-2 border-[#0E0E10] bg-[#0E0E10] -mx-5 md:mx-0">
-      <div className="flex items-center justify-between border-b border-paper/15 px-3 py-2">
-        <span className="bg-accent px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0E0E10]">
-          ▮ {language || "code"}
+    <figure className="relative mx-0 mt-(--md-top) mb-(--rule) rounded-[4px] bg-code px-[26px] pt-7 pb-[22px] text-code-ink">
+      <Tape color="sky" tilt={-3} className="absolute -top-3.5 left-10" />
+      <Tape color="pink" tilt={3} className="absolute -top-3 right-12" />
+      <pre className="overflow-x-auto font-mono text-[15px] leading-[26px]">{children}</pre>
+      <figcaption className="mt-2.5 flex items-center justify-between gap-3">
+        <span className="font-hand text-xl text-[var(--code-keyword)]">
+          {language || "code"}
         </span>
         <CopyButton text={raw} />
-      </div>
-      <pre className="overflow-x-auto p-4 font-mono text-sm leading-relaxed text-[#FAFAF5]">
-        {children}
-      </pre>
-    </div>
+      </figcaption>
+    </figure>
   );
 }

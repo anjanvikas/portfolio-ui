@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 
-import { PostBody, extractHeadings } from "@/components/site/post-body";
-import { PostToc } from "@/components/site/post-toc";
-import { SeriesStrip } from "@/components/site/series-strip";
-import { fetchPost, fetchPosts, fetchSeries } from "@/lib/api";
+import { BACK_LABEL, TLDR_PREFIX } from "@/components/site/blog/content";
+import { PostAside } from "@/components/site/blog/post-aside";
+import { PostNav } from "@/components/site/blog/post-nav";
+import { PostSheet } from "@/components/site/blog/post-sheet";
+import { extractHeadings } from "@/components/site/markdown/headings";
+import { Markdown } from "@/components/site/markdown/markdown";
+import { PostTocMobile } from "@/components/site/post-toc";
+import { fetchPost, fetchPosts, fetchSeries, type SeriesDetail } from "@/lib/api";
+import { postMonthYear } from "@/lib/posts";
+import { uniqueTags } from "@/lib/projects";
+import { withTilt } from "@/lib/tilt";
 
 // ISR: rebuild each post at most once per 60s (SCRUM-62).
 export const revalidate = 60;
@@ -54,134 +59,91 @@ export async function generateMetadata(
   };
 }
 
+// The series card is decoration: if the series fetch fails the page still renders.
+async function loadSeries(slug: string | undefined): Promise<SeriesDetail | null> {
+  if (!slug) return null;
+  try {
+    return await fetchSeries(slug);
+  } catch {
+    return null;
+  }
+}
+
 export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
   const { slug } = await props.params;
   const post = await fetchPost(slug);
   if (!post) notFound();
 
-  // Series TOC strip needs the full ordered list of published parts.
-  const series = post.series ? await fetchSeries(post.series.slug) : null;
+  const series = await loadSeries(post.series?.slug);
   const headings = extractHeadings(post.body);
-  const hasCover =
-    Boolean(post.cover_url) && !post.cover_url.includes("example.com");
+  const tags = uniqueTags(post.tags);
+  const excerpt = post.excerpt.trim();
+  const monthYear = postMonthYear(post.published_at);
 
   return (
-    <article id="top" className="bg-paper">
-      {/* Back strip */}
-      <div className="mx-auto max-w-6xl px-5 pt-6 md:px-6 md:pt-8">
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-muted-brut transition-colors hover:text-ink"
-        >
-          <ArrowLeft strokeWidth={2.5} className="h-4 w-4" />
-          Back to blog
-        </Link>
+    <div id="top" className="mx-auto w-full max-w-[1200px] px-4 pt-5 pb-24 sm:px-6 md:pt-12">
+      <Link
+        href="/blog"
+        className="font-mono text-[13px] text-pencil hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      >
+        &larr; {BACK_LABEL}
+      </Link>
+
+      <div className="mt-3 empty:hidden md:mt-4">
+        <PostTocMobile headings={headings} />
       </div>
 
-      {/* Series TOC strip (only for posts in a series) */}
-      {series && post.series && (
-        <div className="mt-6 md:mt-8">
-          <SeriesStrip
-            series={series}
-            currentSlug={post.slug}
-            currentOrder={post.series.order}
-          />
-        </div>
-      )}
-
-      {/* Full-bleed cover band */}
-      <div className={series ? "" : "mt-6 md:mt-8"}>
-        <div className="relative flex h-60 w-full items-center justify-center border-y-[3px] border-ink bg-accent md:h-[480px]">
-          {hasCover ? (
-            <Image
-              src={post.cover_url}
-              alt={post.title}
-              fill
-              sizes="100vw"
-              className="object-cover"
-              priority
-            />
-          ) : (
-            <span className="font-mono text-xs font-bold uppercase tracking-widest text-ink/50">
-              [cover]
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Header block — 720px reading column */}
-      <div className="mx-auto max-w-6xl px-5 pt-10 pb-6 md:px-6 md:pt-16 md:pb-8">
-        <div className="mx-auto max-w-[720px]">
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-accent-2">
-            — Post
-          </p>
-          <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] text-ink md:mt-5 md:text-6xl">
-            {post.title.endsWith(".") ? post.title : `${post.title}.`}
-          </h1>
-          <p className="mt-5 font-mono text-xs font-bold uppercase tracking-wider text-muted-brut md:mt-6">
-            {post.published_at} · {post.reading_time_mins} min read
-            <span className="hidden md:inline"> · by Anjan Vikas Reddy</span>
-          </p>
-          {post.tags.length > 0 && (
-            <ul className="mt-6 flex flex-wrap gap-2">
-              {post.tags.map((tag) => (
-                <li
-                  key={tag}
-                  className="rounded-full border-2 border-ink bg-paper-2 px-3 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink"
-                >
-                  {tag}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
-
-      {/* Body + sticky TOC */}
-      <div className="mx-auto flex max-w-6xl gap-10 px-5 pb-16 md:px-6 md:pb-24">
-        <div className="mx-auto w-full max-w-[720px]">
-          <PostBody body={post.body} />
-        </div>
-        <PostToc headings={headings} />
-      </div>
-
-      {/* Prev / next series nav (only for posts in a series) */}
-      {post.series && (post.prev || post.next) && (
-        <div className="mx-auto max-w-6xl px-5 pb-16 md:px-6 md:pb-24">
-          <div className="mx-auto grid max-w-[720px] grid-cols-1 gap-4 md:grid-cols-2">
-            {post.prev ? (
-              <Link
-                href={`/blog/${post.prev.slug}`}
-                className="group flex flex-col gap-1 border-2 border-ink bg-paper-2 p-5 transition-colors duration-100 hover:bg-accent-2"
+      <div className="mt-4 flex flex-wrap items-start gap-10 md:mt-6">
+        <div className="min-w-0 flex-[999_1_620px]">
+          <PostSheet>
+            <p className="flex flex-wrap items-center gap-2.5 font-mono text-[13px] text-pencil">
+              {post.series && (
+                <span className="rounded-full border-[1.5px] border-ink bg-highlight-pink px-2.5 py-0.5 text-ink md:py-1">
+                  {post.series_part_count > 0
+                    ? `Series · part ${post.series.order} of ${post.series_part_count}`
+                    : `Series · part ${post.series.order}`}
+                </span>
+              )}
+              <span>
+                <time dateTime={post.published_at}>{monthYear}</time>
+                {` · ${post.reading_time_mins} min read`}
+              </span>
+            </p>
+            <h1 className="mt-4 font-body text-[34px] leading-[1.12] font-semibold tracking-[-0.01em] md:text-[52px]">
+              {post.title}
+            </h1>
+            {excerpt && (
+              <p
+                style={withTilt(-1)}
+                className="mt-4 origin-left rotate-(--tilt) font-hand text-[26px] leading-tight text-pencil"
               >
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-muted-brut group-hover:text-ink-fixed">
-                  <ArrowLeft strokeWidth={2.5} className="h-3.5 w-3.5" />
-                  Part {post.prev.series_order}
-                </span>
-                <span className="font-display text-base font-bold leading-tight text-ink group-hover:text-ink-fixed">
-                  {post.prev.title}
-                </span>
-              </Link>
-            ) : (
-              <span className="hidden md:block" />
+                {TLDR_PREFIX}
+                {excerpt}
+              </p>
             )}
-            {post.next && (
-              <Link
-                href={`/blog/${post.next.slug}`}
-                className="group flex flex-col items-end gap-1 border-2 border-ink bg-paper-2 p-5 text-right transition-colors duration-100 hover:bg-accent-2"
-              >
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-muted-brut group-hover:text-ink-fixed">
-                  Part {post.next.series_order}
-                  <ArrowRight strokeWidth={2.5} className="h-3.5 w-3.5" />
-                </span>
-                <span className="font-display text-base font-bold leading-tight text-ink group-hover:text-ink-fixed">
-                  {post.next.title}
-                </span>
-              </Link>
+            {tags.length > 0 && (
+              <ul className="mt-5 flex flex-wrap gap-2">
+                {tags.map((tag) => (
+                  <li
+                    key={tag}
+                    className="rounded-full border-[1.5px] border-ink bg-sheet px-2.5 py-0.5 font-mono text-xs"
+                  >
+                    {tag}
+                  </li>
+                ))}
+              </ul>
             )}
-          </div>
+
+            <div className="mt-8 md:mt-9">
+              <Markdown density="reading" body={post.body} />
+            </div>
+          </PostSheet>
+
+          {post.series && <PostNav prev={post.prev} next={post.next} />}
         </div>
-      )}
-    </article>
+
+        <PostAside headings={headings} series={series} currentSlug={post.slug} />
+      </div>
+    </div>
   );
 }
