@@ -96,6 +96,16 @@ export async function fetchAdminSeries(): Promise<AdminSeries[]> {
   return (await res.json()) as AdminSeries[];
 }
 
+export async function createSeries(input: { name: string; description?: string }): Promise<AdminSeries> {
+  const res = await fetch("/api/admin/series", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) throw await asError(res);
+  return (await res.json()) as AdminSeries;
+}
+
 export async function fetchAdminTags(): Promise<string[]> {
   const res = await fetch("/api/admin/tags", { cache: "no-store" });
   if (!res.ok) throw await asError(res);

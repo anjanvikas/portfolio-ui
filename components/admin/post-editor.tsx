@@ -16,6 +16,7 @@ import {
   type FieldErrors,
   type PostInput,
   createPost,
+  createSeries,
   fetchAdminSeries,
   fetchAdminTags,
   publishPost,
@@ -41,6 +42,10 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
   const [coverUrl, setCoverUrl] = useState(initial?.cover_url ?? "");
   const [seriesId, setSeriesId] = useState<string | null>(initial?.series_id ?? null);
   const [seriesOrder, setSeriesOrder] = useState<number>(initial?.series_order ?? 1);
+  const [newSeriesMode, setNewSeriesMode] = useState(false);
+  const [newSeriesName, setNewSeriesName] = useState("");
+  const [creatingSeries, setCreatingSeries] = useState(false);
+  const [seriesError, setSeriesError] = useState<string | null>(null);
   const [tags, setTags] = useState<string[]>(initial?.tags ?? []);
 
   const [status, setStatus] = useState(initial?.status ?? "draft");
@@ -109,6 +114,30 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
       return null;
     } finally {
       setSaving(null);
+    }
+  }
+
+  async function handleCreateSeries() {
+    const name = newSeriesName.trim();
+    if (!name) return;
+    setCreatingSeries(true);
+    setSeriesError(null);
+    try {
+      const created = await createSeries({ name });
+      setSeriesList((list) => [...list, created].sort((a, b) => a.name.localeCompare(b.name)));
+      setSeriesId(created.id);
+      setSeriesOrder(1);
+      setNewSeriesMode(false);
+      setNewSeriesName("");
+      setSavedNote(null);
+    } catch (err) {
+      if (err instanceof ApiError && err.message === UNAUTHORIZED) {
+        router.replace("/admin/login");
+        return;
+      }
+      setSeriesError(err instanceof ApiError ? err.message : "Couldn't create series");
+    } finally {
+      setCreatingSeries(false);
     }
   }
 
@@ -348,8 +377,13 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
         <aside className="space-y-6 bg-paper p-5 md:p-6">
           <Field label="Series">
             <select
-              value={seriesId ?? ""}
+              value={newSeriesMode ? "__new__" : seriesId ?? ""}
               onChange={(e) => {
+                if (e.target.value === "__new__") {
+                  setNewSeriesMode(true);
+                  setSeriesError(null);
+                  return;
+                }
                 setSeriesId(e.target.value || null);
                 setSavedNote(null);
               }}
@@ -361,7 +395,47 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
                   {s.name}
                 </option>
               ))}
+              <option value="__new__">+ New series…</option>
             </select>
+            {newSeriesMode && (
+              <div className="mt-2 space-y-2">
+                <div className="flex gap-2">
+                  <input
+                    autoFocus
+                    value={newSeriesName}
+                    onChange={(e) => setNewSeriesName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleCreateSeries();
+                      }
+                    }}
+                    placeholder="New series name"
+                    className="w-full border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCreateSeries}
+                    disabled={creatingSeries || !newSeriesName.trim()}
+                    className="shrink-0 border-2 border-ink bg-paper px-3 font-display text-xs font-bold uppercase hover:bg-accent disabled:opacity-50"
+                  >
+                    {creatingSeries ? "…" : "Create"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNewSeriesMode(false);
+                      setNewSeriesName("");
+                      setSeriesError(null);
+                    }}
+                    className="shrink-0 border-2 border-ink bg-paper px-3 font-display text-xs font-bold uppercase hover:bg-paper-2"
+                  >
+                    Cancel
+                  </button>
+                </div>
+                {seriesError && <p className="font-mono text-xs text-red-600">{seriesError}</p>}
+              </div>
+            )}
             {seriesId && (
               <label className="mt-2 flex items-center gap-2 font-mono text-sm text-muted-brut">
                 Part
