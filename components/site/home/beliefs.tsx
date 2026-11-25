@@ -1,10 +1,11 @@
 import { cn } from "@/lib/utils";
 import { HighlightHeading } from "../parts/highlight";
 import { StickyNote } from "../parts/sticky-note";
-import { BELIEFS } from "./content";
+import type { HomeContent } from "@/lib/api";
+import { BELIEF_STYLES } from "./content";
 import { HomeSection } from "./section";
 
-export function Beliefs() {
+export function Beliefs({ beliefs }: { beliefs: HomeContent["beliefs"] }) {
   return (
     <HomeSection>
       <div className="flex flex-wrap items-baseline gap-4">
@@ -12,11 +13,12 @@ export function Beliefs() {
         <span className="font-hand text-[26px] text-pencil">(hover them, they wiggle)</span>
       </div>
       <ul className="mt-10 grid grid-cols-1 gap-9 md:grid-cols-3">
-        {BELIEFS.map((b, i) => {
+        {beliefs.map((b, i) => {
+          const style = BELIEF_STYLES[i % BELIEF_STYLES.length];
           const common = {
             as: "li" as const,
-            color: b.color,
-            tilt: b.tilt,
+            color: style.color,
+            tilt: style.tilt,
             torn: i === 0,
             className: cn("px-7 pt-[34px] pb-[30px]", i === 1 && "md:translate-y-3.5"),
           };
@@ -29,12 +31,12 @@ export function Beliefs() {
               <p className="text-[17px] leading-[1.55] text-ink/80">{b.body}</p>
             </>
           );
-          return b.fastener.kind === "tape" ? (
-            <StickyNote key={b.title} {...common} fastener="tape" fastenerColor={b.fastener.color}>
+          return style.fastener.kind === "tape" ? (
+            <StickyNote key={i} {...common} fastener="tape" fastenerColor={style.fastener.color}>
               {body}
             </StickyNote>
           ) : (
-            <StickyNote key={b.title} {...common} fastener="pin" fastenerColor={b.fastener.color}>
+            <StickyNote key={i} {...common} fastener="pin" fastenerColor={style.fastener.color}>
               {body}
             </StickyNote>
           );

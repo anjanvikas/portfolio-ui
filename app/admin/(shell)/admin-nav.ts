@@ -2,6 +2,7 @@ import {
   Briefcase,
   FileText,
   FolderGit2,
+  House,
   Image as ImageIcon,
   LayoutDashboard,
   Quote,
@@ -20,6 +21,7 @@ export type AdminNavItem = {
 // now so the shell nav is complete.
 export const ADMIN_NAV: readonly AdminNavItem[] = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { label: "Home page", href: "/admin/home", icon: House },
   { label: "Posts", href: "/admin/posts", icon: FileText },
   { label: "Projects", href: "/admin/projects", icon: FolderGit2 },
   { label: "Experience", href: "/admin/experience", icon: Briefcase },

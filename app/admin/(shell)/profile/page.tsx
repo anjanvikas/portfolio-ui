@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { Field, fieldCls } from "@/components/admin/field";
 import { ImagePicker } from "@/components/admin/image-picker";
 import {
   ApiError,
@@ -11,7 +12,6 @@ import {
   fetchAdminProfile,
   updateProfile,
 } from "@/lib/admin-profile";
-import { cn } from "@/lib/utils";
 
 type FieldErrors = Record<string, string>;
 
@@ -297,33 +297,5 @@ function AvatarImage({ src, alt }: { src: string; alt: string }) {
       onError={() => setErrored(true)}
       className="h-full w-full object-cover"
     />
-  );
-}
-
-function Field({
-  label,
-  error,
-  children,
-}: {
-  label: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <p className="mb-2 font-display text-xs font-bold uppercase tracking-wider">
-        <span className="text-accent-2">— </span>
-        {label}
-      </p>
-      {children}
-      {error && <p className="mt-1 font-mono text-xs text-accent-2">{error}</p>}
-    </div>
-  );
-}
-
-function fieldCls(error?: string) {
-  return cn(
-    "w-full border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm outline-none focus:border-accent",
-    error && "border-accent-2",
   );
 }

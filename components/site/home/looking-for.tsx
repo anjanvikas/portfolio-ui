@@ -13,10 +13,15 @@ const TINTS = ["bg-sticky-sky", "bg-sticky", "bg-sticky-pink"] as const;
 // gated on animation events.
 export function LookingFor({
   items,
+  copy,
 }: {
   items: readonly { label: string; sub: string }[];
+  copy: { intro: string; cta_label: string; done_note: string };
 }) {
   const [done, setDone] = useState<boolean[]>(() => items.map(() => false));
+  const cut = copy.intro.lastIndexOf(" ");
+  const leadWords = cut === -1 ? "" : copy.intro.slice(0, cut);
+  const lastWord = cut === -1 ? copy.intro : copy.intro.slice(cut + 1);
   const allDone = done.every(Boolean);
   const toggle = (k: number) =>
     setDone((d) => d.map((v, i) => (i === k ? !v : v)));
@@ -28,9 +33,10 @@ export function LookingFor({
           What I&rsquo;m looking for
         </h2>
         <p className="mt-2.5 mb-6 font-hand text-[26px] text-pencil">
-          tick the boxes — each one draws a bit of the{" "}
+          {leadWords}
+          {leadWords ? " " : ""}
           <span className="whitespace-nowrap">
-            picture
+            {lastWord}
             <span aria-hidden="true" className="hidden lg:inline">
               {" →"}
             </span>
@@ -38,7 +44,7 @@ export function LookingFor({
         </p>
         <ul className="flex flex-col gap-3.5">
           {items.map((item, k) => (
-            <li key={item.label}>
+            <li key={k}>
               <button
                 type="button"
                 aria-pressed={done[k]}
@@ -78,10 +84,10 @@ export function LookingFor({
                 href="/contact"
                 className="shadow-[0_3px_0_0_var(--highlight-pink)]"
               >
-                Sounds like you? Let&rsquo;s chat
+                {copy.cta_label}
               </PillButton>
               <span aria-hidden="true" className="font-hand text-2xl">
-                picture complete ✿
+                {copy.done_note}
               </span>
             </div>
           )}

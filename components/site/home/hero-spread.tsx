@@ -1,11 +1,11 @@
 import { Download } from "lucide-react";
-import type { Profile } from "@/lib/api";
+import type { HomeContent, Profile } from "@/lib/api";
 import { isRealAssetUrl } from "@/lib/assets";
 import { DoodleArrow } from "../parts/doodles";
 import { PillButton } from "../parts/pill-button";
 import { Polaroid } from "../parts/polaroid";
 import { StickyNote } from "../parts/sticky-note";
-import { HEADLINE_SR_TEXT, HEADLINE_WORDS, HERO_ASIDES, OPEN_TO_ROLES } from "./content";
+import { HEADLINE_SR_TEXT, HEADLINE_WORDS } from "./content";
 import { CyclingWord, HeadlineHint, HeadlinePause, HeadlineScope } from "./cycling-word";
 
 const SOCIALS = [
@@ -15,7 +15,13 @@ const SOCIALS = [
 
 // The open-notebook spread. AC1: name, role, CV and social links are never in a
 // rotated element and never in hand-written type.
-export function HeroSpread({ profile }: { profile: Profile }) {
+export function HeroSpread({
+  profile,
+  home,
+}: {
+  profile: Profile;
+  home: Pick<HomeContent, "open_to_roles" | "open_to_roles_label" | "hero">;
+}) {
   const socials = SOCIALS.flatMap(({ key, label }) => {
     const link = profile.social_links.find((l) => l.name.toLowerCase() === key);
     return link ? [{ label, url: link.url }] : [];
@@ -32,17 +38,17 @@ export function HeroSpread({ profile }: { profile: Profile }) {
           count={HEADLINE_WORDS.length}
           className="paper-ruled paper-margin relative flex min-w-0 flex-col items-start [--paper-margin-x:24px] [--rule:40px] pt-8 pr-4 pb-9 pl-11 md:flex-[999_1_520px] md:[--paper-margin-x:64px] md:pt-12 md:pr-12 md:pb-14 md:pl-[88px]"
         >
-          {OPEN_TO_ROLES && (
+          {home.open_to_roles && (
             <p className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-dashed border-ink bg-sheet px-3.5 py-1.5 text-base font-medium text-ink">
               <span aria-hidden="true" className="size-[9px] rounded-full bg-pin-green" />
-              Open to new roles
+              {home.open_to_roles_label}
             </p>
           )}
 
           <div className="mt-5 md:mt-7">
             <p className="flex flex-wrap items-baseline gap-x-2 text-ink">
               <span className="font-hand text-[26px] text-pencil md:text-[30px]">
-                {HERO_ASIDES.greeting}
+                {home.hero.greeting}
               </span>
               <span className="font-display text-2xl font-bold md:text-3xl">
                 {profile.name}
@@ -76,7 +82,7 @@ export function HeroSpread({ profile }: { profile: Profile }) {
           </p>
 
           <div className="order-6 mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 md:mt-5">
-            <HeadlineHint>{"↑ " + HERO_ASIDES.hint}</HeadlineHint>
+            <HeadlineHint>{"↑ " + home.hero.hint}</HeadlineHint>
             <HeadlinePause />
           </div>
         </HeadlineScope>
@@ -92,7 +98,7 @@ export function HeroSpread({ profile }: { profile: Profile }) {
           <Polaroid
             src={isRealAssetUrl(profile.avatar_url) ? profile.avatar_url : undefined}
             alt={profile.name}
-            caption={HERO_ASIDES.caption}
+            caption={home.hero.caption}
             tilt={3}
             tape="sky"
             priority
@@ -105,7 +111,7 @@ export function HeroSpread({ profile }: { profile: Profile }) {
             className="mt-8 w-[200px] px-[18px] pt-[18px] pb-[22px] md:absolute md:right-[26px] md:bottom-[34px] md:mt-0"
           >
             <p className="font-hand text-2xl leading-[1.15]">
-              {HERO_ASIDES.note} ✎
+              {home.hero.note} ✎
             </p>
           </StickyNote>
           <div aria-hidden="true" className="absolute bottom-[60px] left-6 hidden md:block">

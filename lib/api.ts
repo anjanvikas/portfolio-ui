@@ -49,6 +49,38 @@ export async function fetchProfile(): Promise<Profile> {
   return (await res.json()) as Profile;
 }
 
+// Home page copy (SCRUM-116). Mirrors the Go homeContentDTO field-for-field.
+// Every key is always present; "" and [] mean "use the frontend default".
+export type StickerColor = "yellow" | "sky" | "pink" | "mint" | "sheet";
+export type StickerShape = "rounded" | "pill";
+
+export type HomeContent = {
+  open_to_roles: boolean;
+  open_to_roles_label: string;
+  hero: { greeting: string; caption: string; note: string; hint: string };
+  beliefs: { title: string; body: string }[];
+  looking_for: {
+    intro: string;
+    cta_label: string;
+    done_note: string;
+    items: { label: string; sub: string }[];
+  };
+  stickers: { name: string; color: StickerColor; shape: StickerShape }[];
+};
+
+// Never throws: any failure returns null and the page uses the defaults.
+export async function fetchHomeContent(): Promise<HomeContent | null> {
+  try {
+    const res = await fetch(`${serverAPIBase()}/api/v1/home`, {
+      next: { revalidate: REVALIDATE_SECONDS },
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as HomeContent;
+  } catch {
+    return null;
+  }
+}
+
 export type ProjectCard = {
   slug: string;
   title: string;
