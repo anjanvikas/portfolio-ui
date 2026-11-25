@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { MarkdownSection } from "@/components/site/markdown-section";
+import { Polaroid } from "@/components/site/parts/polaroid";
+import { BACK_LABEL } from "@/components/site/projects/content";
+import { ProjectIndexCard } from "@/components/site/projects/project-index-card";
 import { fetchProject, fetchProjects } from "@/lib/api";
+import { isRealAssetUrl } from "@/lib/assets";
 
 // ISR: rebuild each detail page at most once per 60s (SCRUM-61 AC).
 export const revalidate = 60;
@@ -36,120 +38,54 @@ export default async function ProjectDetailPage(
   const project = await fetchProject(slug);
   if (!project) notFound();
 
-  const hasCover =
-    Boolean(project.cover_url) && !project.cover_url.includes("example.com");
-  const year = project.published_at ? project.published_at.slice(0, 4) : null;
-
-  // Overview falls back to the summary when the CMS section is empty
-  // (wireframe rule). Why-built / learning render nothing when empty.
-  const overviewBody =
-    project.body_overview.trim() ||
-    (project.summary ? `## Overview\n\n${project.summary}` : "");
+  const hasCaseStudy = [
+    project.body_overview,
+    project.body_why_built,
+    project.body_learning,
+  ].some((b) => b.trim());
 
   return (
-    <article className="bg-paper">
-      {/* Back strip */}
-      <div className="mx-auto max-w-4xl px-5 pt-6 md:px-6 md:pt-8">
+    <>
+      <div className="mx-auto w-full max-w-[1200px] px-6 pt-8">
         <Link
           href="/projects"
-          className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-muted-brut transition-colors hover:text-ink"
+          className="font-display text-base text-pencil hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
-          <ArrowLeft strokeWidth={2.5} className="h-4 w-4" />
-          Back to projects
+          &larr; {BACK_LABEL}
         </Link>
       </div>
 
-      {/* Full-bleed cover band */}
-      <div className="mt-6 md:mt-8">
-        <div className="relative flex h-60 w-full items-center justify-center border-y-[3px] border-ink bg-accent md:h-[460px]">
-          {hasCover ? (
-            <Image
-              src={project.cover_url}
-              alt={project.title}
-              fill
-              sizes="100vw"
-              className="object-cover"
-              priority
-            />
-          ) : (
-            <span className="font-mono text-xs font-bold uppercase tracking-widest text-ink/50">
-              [cover]
-            </span>
-          )}
-        </div>
+      <div className="mx-auto w-full max-w-[1200px] px-6 pt-8 md:pt-12">
+        <ProjectIndexCard project={project} hasCaseStudy={hasCaseStudy} />
       </div>
 
-      {/* Header block — 720px reading column */}
-      <div className="mx-auto max-w-4xl px-5 pt-12 pb-8 md:px-6 md:pt-20 md:pb-12">
-        <div className="mx-auto max-w-[720px]">
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-accent-2">
-            — Project
-          </p>
+      {isRealAssetUrl(project.cover_url) && (
+        <div className="mx-auto flex w-full max-w-[1200px] justify-center px-6 pt-12">
+          <Polaroid
+            src={project.cover_url}
+            alt={project.title}
+            width={560}
+            aspect="landscape"
+            tilt={2}
+            tape
+            lift={false}
+            sizes="(min-width: 640px) 560px, 100vw"
+          />
+        </div>
+      )}
 
-          <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] text-ink md:mt-5 md:text-6xl">
-            {project.title.endsWith(".") ? project.title : `${project.title}.`}
-          </h1>
-
-          {project.tagline && (
-            <p className="mt-5 font-body text-lg leading-relaxed text-muted-brut md:mt-6 md:text-xl">
-              {project.tagline}
-            </p>
-          )}
-
-          {year && (
-            <p className="mt-6 font-mono text-xs font-bold uppercase tracking-wider text-ink">
-              Year <span className="text-muted-brut">{year}</span>
-            </p>
-          )}
-
-          {project.tags.length > 0 && (
-            <ul className="mt-6 flex flex-wrap gap-2">
-              {project.tags.map((tag) => (
-                <li
-                  key={tag}
-                  className="rounded-full border-2 border-ink bg-paper-2 px-3 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink"
-                >
-                  {tag}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <div className="mt-8 flex w-full flex-col gap-3 md:mt-10 md:w-auto md:flex-row md:items-center md:gap-4">
-            {project.repo_url && (
-              <a
-                href={project.repo_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 border-2 border-ink-fixed bg-accent px-6 py-3 font-display text-sm font-bold uppercase tracking-wider text-ink-fixed shadow-brut-fixed transition-[transform,box-shadow] duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brut-fixed-hover active:translate-x-0.5 active:translate-y-0.5 active:shadow-brut-fixed-press md:px-7"
-              >
-                View repo
-                <ArrowRight strokeWidth={2.5} className="h-4 w-4" />
-              </a>
-            )}
-            {project.live_url && (
-              <a
-                href={project.live_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 border-2 border-ink bg-paper px-6 py-3 font-display text-sm font-bold uppercase tracking-wider text-ink shadow-brut transition-[transform,box-shadow,background-color] duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-accent hover:text-ink-fixed hover:shadow-brut-hover active:translate-x-0.5 active:translate-y-0.5 active:shadow-brut-press md:px-7"
-              >
-                Live demo
-                <ArrowUpRight strokeWidth={2.5} className="h-4 w-4" />
-              </a>
-            )}
+      {hasCaseStudy && (
+        <section
+          id="case-study"
+          className="mx-auto w-full max-w-[1200px] scroll-mt-6 px-6 pt-12 pb-20"
+        >
+          <div className="mx-auto max-w-[760px] rounded-[6px] border-[1.5px] border-ink bg-sheet px-6 py-10 shadow-paper md:px-12 md:py-14">
+            <MarkdownSection body={project.body_overview} />
+            <MarkdownSection body={project.body_why_built} />
+            <MarkdownSection body={project.body_learning} />
           </div>
-        </div>
-      </div>
-
-      {/* Body sections — 720px reading column */}
-      <div className="mx-auto max-w-4xl px-5 pb-16 md:px-6 md:pb-24">
-        <div className="mx-auto max-w-[720px]">
-          <MarkdownSection body={overviewBody} />
-          <MarkdownSection body={project.body_why_built} />
-          <MarkdownSection body={project.body_learning} />
-        </div>
-      </div>
-    </article>
+        </section>
+      )}
+    </>
   );
 }

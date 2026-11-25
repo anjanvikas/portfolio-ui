@@ -9,6 +9,7 @@ export function IndexCard({
   href,
   as: As = "article",
   number,
+  margin,
   stacked = false,
   tape = false,
   rule = 36,
@@ -20,6 +21,8 @@ export function IndexCard({
   href?: string;
   as?: "div" | "article" | "nav" | "aside";
   number?: string;
+  /** Red margin line; defaults to on when a number is given. Position via --card-margin (default 70px). */
+  margin?: boolean;
   stacked?: boolean;
   tape?: false | TapeColor;
   rule?: 32 | 36;
@@ -29,14 +32,14 @@ export function IndexCard({
   className?: string;
 }) {
   const doLift = lift ?? !!href;
-  const hasMargin = number !== undefined;
+  const hasMargin = margin ?? number !== undefined;
   const style = withTilt(tilt, {
     "--rule": `${rule}px`,
   } as CSSProperties);
   const classes = cn(
     "relative block rotate-(--tilt) paper-ruled border-[1.5px] border-ink rounded-[6px] text-ink",
     "leading-(--rule)",
-    hasMargin ? "pr-7 pl-[92px]" : "px-[22px]",
+    hasMargin ? "pr-7 pl-[calc(var(--card-margin,70px)+22px)]" : "px-[22px]",
     stacked && "shadow-stack",
     doLift && (stacked ? LIFT_CLASSES.replace("hover:shadow-lift", "") : LIFT_CLASSES),
     doLift && stacked && "hover:[box-shadow:var(--shadow-lift),var(--shadow-stack)]",
@@ -53,11 +56,13 @@ export function IndexCard({
         />
       )}
       {hasMargin && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-y-0 left-[var(--card-margin,70px)] w-0.5 bg-margin-red"
+        />
+      )}
+      {number !== undefined && (
         <>
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-0 left-[70px] w-0.5 bg-margin-red"
-          />
           <span className="absolute left-[18px] top-0 font-hand text-[26px] leading-(--rule) text-pencil">
             {number}
           </span>

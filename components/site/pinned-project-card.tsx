@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ProjectCard } from "@/lib/api";
 import { isRealAssetUrl } from "@/lib/assets";
+import { projectYear, uniqueTags } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 import { withTilt } from "@/lib/tilt";
 import { LIFT_CLASSES, LIFT_FOCUS_CLASSES } from "./parts/motion";
@@ -11,6 +12,7 @@ const TINT = {
   sky: "bg-sticky-sky",
   yellow: "bg-sticky",
   pink: "bg-sticky-pink",
+  mint: "bg-sticky-mint",
 } as const;
 
 /** Project card pinned to the cork board. Shared by the home teaser and /projects. */
@@ -27,6 +29,8 @@ export function PinnedProjectCard({
   tint: keyof typeof TINT;
   offset?: boolean;
 }) {
+  const year = projectYear(project.published_at);
+  const tags = uniqueTags(project.tags ?? []);
   return (
     <div className={cn(offset && "md:translate-y-[18px]")}>
       <Link
@@ -60,15 +64,18 @@ export function PinnedProjectCard({
             </span>
           )}
         </div>
-        <span className="mt-3.5 block font-display text-[22px] leading-tight font-bold">
-          {project.title}
+        <span className="mt-3.5 flex items-baseline justify-between gap-2">
+          <span className="font-display text-[22px] leading-tight font-bold">
+            {project.title}
+          </span>
+          {year && <span className="font-hand text-[22px] text-pencil">{year}</span>}
         </span>
         <span className="mt-1 line-clamp-2 block text-base leading-normal text-pencil">
           {project.summary}
         </span>
-        {project.tags.length > 0 && (
+        {tags.length > 0 && (
           <span className="mt-3 flex flex-wrap gap-1.5 font-mono text-xs">
-            {[...new Set(project.tags)].slice(0, 3).map((tag) => (
+            {tags.slice(0, 3).map((tag) => (
               <span key={tag} className="rounded-full border-[1.5px] border-ink px-[9px] py-[3px]">
                 {tag}
               </span>

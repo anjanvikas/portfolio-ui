@@ -88,6 +88,11 @@ export type ProjectCard = {
   // Empty until real asset hosting lands (SCRUM-16); the UI falls back to a
   // colored cover slab when this is absent.
   cover_url: string;
+  // ISO date (YYYY-MM-DD) or "" when unset (SCRUM-109).
+  published_at: string;
+  // External links, "" when unset.
+  repo_url: string;
+  live_url: string;
   tags: string[];
 };
 

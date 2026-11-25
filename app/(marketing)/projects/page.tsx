@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 
-import { ProjectsGrid } from "@/components/site/projects-grid";
+import { HomeSection } from "@/components/site/home/section";
+import { Highlight } from "@/components/site/parts/highlight";
+import { Pinboard } from "@/components/site/projects/pinboard";
+import {
+  PROJECTS_ASIDE,
+  PROJECTS_TITLE_LEAD,
+  PROJECTS_TITLE_MARK,
+} from "@/components/site/projects/content";
 import { fetchProjects } from "@/lib/api";
+import { withTilt } from "@/lib/tilt";
 
 // ISR: rebuild this page at most once per 60s (SCRUM-61 AC).
 export const revalidate = 60;
@@ -13,24 +21,25 @@ export const metadata: Metadata = {
 };
 
 export default async function ProjectsPage() {
-  const projects = await fetchProjects();
+  const projects = await fetchProjects(24);
 
   return (
-    <section className="bg-paper">
-      <div className="mx-auto max-w-6xl px-5 pt-10 pb-16 md:px-6 md:pt-16 md:pb-24">
-        <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-accent-2">
-          — Projects
+    <>
+      <HomeSection className="pt-8 pb-6 md:pt-14 md:pb-6">
+        <p
+          style={withTilt(-2)}
+          className="inline-block rotate-(--tilt) font-hand text-[22px] text-pencil md:text-[28px]"
+        >
+          {PROJECTS_ASIDE}
         </p>
-        <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-ink md:text-6xl">
-          Everything I&rsquo;ve built.
+        <h1 className="mt-2 font-display text-[40px] leading-[1.05] font-extrabold tracking-tight text-ink md:text-[72px]">
+          {PROJECTS_TITLE_LEAD}{" "}
+          <Highlight color="sky">{PROJECTS_TITLE_MARK}</Highlight>
         </h1>
-        <p className="mt-5 max-w-2xl font-body text-base leading-relaxed text-muted-brut md:text-lg">
-          A working log of the things I&rsquo;ve shipped — pick a tag to narrow
-          it down.
-        </p>
-
-        <ProjectsGrid projects={projects} />
-      </div>
-    </section>
+      </HomeSection>
+      <section className="mx-auto w-full max-w-[1200px] px-6 pb-20">
+        <Pinboard projects={projects} />
+      </section>
+    </>
   );
 }
