@@ -78,6 +78,12 @@ export default function KitPage() {
           </div>
         </div>
         <div>
+          <Label>highlight (footer)</Label>
+          <div className="flex flex-wrap gap-4">
+            <PillButton variant="highlight">Write to me</PillButton>
+          </div>
+        </div>
+        <div>
           <Label>link / external link (hover to hop)</Label>
           <div className="flex flex-wrap gap-4">
             <PillButton href="/kit">Internal link</PillButton>

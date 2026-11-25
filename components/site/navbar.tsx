@@ -1,20 +1,15 @@
-import { DesktopNav } from "./desktop-nav";
-import { Logo } from "./logo";
-import { MobileNav } from "./mobile-nav";
+import { NavLogo } from "./nav-logo";
+import { NavShell } from "./nav-shell";
+import { SayHi } from "./say-hi";
 
-// Sticky site-wide navbar slab. Desktop = inline link row; mobile = hamburger
-// that opens a slide-down drawer. Dark mode is disabled site-wide (forced
-// light), so the theme toggle is not rendered here.
+// Notebook-tab nav: pill strip on desktop, logo + Say hi + menu disclosure on
+// mobile. In flow (not sticky), per the canvas.
 export function Navbar() {
   return (
-    <header className="sticky top-0 z-30 border-b-2 border-ink bg-paper">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 md:h-16 md:px-6">
-        <Logo />
-        <DesktopNav />
-        <div className="flex items-center gap-3">
-          <MobileNav />
-        </div>
-      </div>
+    <header className="mx-auto w-full max-w-[1200px] px-4 pt-4 md:px-6 md:pt-7">
+      <nav aria-label="Primary">
+        <NavShell logo={<NavLogo />} sayHi={<SayHi />} />
+      </nav>
     </header>
   );
 }

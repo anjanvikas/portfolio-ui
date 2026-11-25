@@ -5,3 +5,7 @@ export const LIFT_CLASSES =
 /** Keyboard equivalents, for parts that are links. */
 export const LIFT_FOCUS_CLASSES =
   "motion-safe:focus-visible:rotate-0 motion-safe:focus-visible:-translate-y-1.5 motion-safe:focus-visible:scale-[1.02] focus-visible:shadow-lift focus-visible:z-10";
+
+/** Mirrors `.pill` in docs/design/canvas/Main.dc.html. Hover only. */
+export const PILL_HOP_CLASSES =
+  "transition-[translate,rotate] duration-hop ease-spring motion-safe:hover:-translate-y-[3px] motion-safe:hover:-rotate-1";

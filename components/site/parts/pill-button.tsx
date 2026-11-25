@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { PILL_HOP_CLASSES } from "./motion";
 
 type Common = {
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "highlight";
   size?: "md" | "lg";
   external?: boolean;
   children: ReactNode;
@@ -22,17 +23,19 @@ type AsButton = Common & { href?: undefined } & Omit<
 export type PillButtonProps = AsLink | AsButton;
 
 const base =
-  "inline-flex items-center justify-center rounded-full text-base transition-[translate,rotate] duration-hop ease-spring motion-safe:hover:-translate-y-[3px] motion-safe:hover:-rotate-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+  `inline-flex items-center justify-center rounded-full text-base ${PILL_HOP_CLASSES} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`;
 
 export function PillButton(props: PillButtonProps) {
   const { variant = "primary", size = "md", external, className, children } =
     props;
-  const primary = variant === "primary";
   const classes = cn(
     base,
-    primary
-      ? "bg-ink text-sheet font-bold shadow-pill px-[26px] py-[15px]"
-      : "bg-sheet text-ink border-2 border-ink font-semibold px-[22px] py-[13px]",
+    variant === "primary" &&
+      "bg-ink text-sheet font-bold shadow-pill px-[26px] py-[15px]",
+    variant === "secondary" &&
+      "bg-sheet text-ink border-2 border-ink font-semibold px-[22px] py-[13px]",
+    variant === "highlight" &&
+      "bg-highlight-yellow text-ink font-bold px-[26px] py-[15px]",
     size === "lg" && "text-lg",
     className,
   );
