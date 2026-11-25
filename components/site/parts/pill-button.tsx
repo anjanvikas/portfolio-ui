@@ -1,0 +1,87 @@
+import Link from "next/link";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+type Common = {
+  variant?: "primary" | "secondary";
+  size?: "md" | "lg";
+  external?: boolean;
+  children: ReactNode;
+  className?: string;
+};
+
+type AsLink = Common & { href: string } & Omit<
+    AnchorHTMLAttributes<HTMLAnchorElement>,
+    keyof Common | "href"
+  >;
+type AsButton = Common & { href?: undefined } & Omit<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    keyof Common
+  >;
+
+export type PillButtonProps = AsLink | AsButton;
+
+const base =
+  "inline-flex items-center justify-center rounded-full text-base transition-[translate,rotate] duration-hop ease-spring motion-safe:hover:-translate-y-[3px] motion-safe:hover:-rotate-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+
+export function PillButton(props: PillButtonProps) {
+  const { variant = "primary", size = "md", external, className, children } =
+    props;
+  const primary = variant === "primary";
+  const classes = cn(
+    base,
+    primary
+      ? "bg-ink text-sheet font-bold shadow-pill px-[26px] py-[15px]"
+      : "bg-sheet text-ink border-2 border-ink font-semibold px-[22px] py-[13px]",
+    size === "lg" && "text-lg",
+    className,
+  );
+
+  if (props.href !== undefined) {
+    const {
+      variant: _v,
+      size: _s,
+      external: _e,
+      className: _c,
+      children: _ch,
+      href,
+      ...rest
+    } = props as AsLink;
+    void _v; void _s; void _e; void _c; void _ch;
+    if (external) {
+      return (
+        <a
+          {...rest}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={classes}
+        >
+          {children}
+        </a>
+      );
+    }
+    return (
+      <Link {...rest} href={href} className={classes}>
+        {children}
+      </Link>
+    );
+  }
+
+  const {
+    variant: _v,
+    size: _s,
+    external: _e,
+    className: _c,
+    children: _ch,
+    href: _h,
+    type,
+    ...rest
+  } = props as AsButton;
+  void _v; void _s; void _e; void _c; void _ch; void _h;
+  return (
+    <button {...rest} type={type ?? "button"} className={classes}>
+      {children}
+    </button>
+  );
+}
