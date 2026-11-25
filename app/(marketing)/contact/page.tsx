@@ -1,7 +1,17 @@
 import type { Metadata } from "next";
 
+import {
+  CONTACT_EYEBROW,
+  CONTACT_HEADING,
+  CONTACT_INTRO,
+  SKIP_FORM_LABEL,
+} from "@/components/site/contact/content";
 import { ContactForm } from "@/components/site/contact-form";
+import { Highlight } from "@/components/site/parts/highlight";
+import { PillButton } from "@/components/site/parts/pill-button";
 import { fetchProfile } from "@/lib/api";
+import { safeHref } from "@/lib/links";
+import { httpUrl } from "@/lib/projects";
 
 export const metadata: Metadata = {
   title: "Contact — Anjan Vikas Reddy",
@@ -10,40 +20,48 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  // ISR profile fetch (60s) → form hydrates as a client island.
+  // ISR profile fetch (60s) -> form hydrates as a client island.
   const profile = await fetchProfile();
 
-  return (
-    <div className="bg-paper">
-      <section className="mx-auto max-w-3xl px-5 pt-10 pb-16 md:px-6 md:pt-16 md:pb-24">
-        <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-accent-2">
-          — Contact
-        </p>
-        <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-ink md:text-6xl">
-          Let&apos;s talk.
-        </h1>
-        <p className="mt-6 max-w-2xl font-body text-base leading-relaxed text-muted-brut md:text-lg">
-          Have a role, a project, or a question? Drop a note below and it lands
-          straight in my inbox.
-          {profile.email ? (
-            <>
-              {" "}
-              Prefer email? Reach me at{" "}
-              <a
-                href={`mailto:${profile.email}`}
-                className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:bg-accent hover:text-ink-fixed"
-              >
-                {profile.email}
-              </a>
-              .
-            </>
-          ) : null}
-        </p>
+  const find = (key: string) =>
+    profile.social_links.find((l) => l.name.toLowerCase() === key)?.url;
+  const mail = profile.email ? safeHref(`mailto:${profile.email}`) : "";
+  const links = [
+    { label: "Email", href: mail, external: false },
+    { label: "GitHub", href: httpUrl(find("github")), external: true },
+    { label: "LinkedIn", href: httpUrl(find("linkedin")), external: true },
+  ].filter((l) => l.href);
 
-        <div className="mt-10 md:mt-12">
-          <ContactForm />
+  return (
+    <section className="mx-auto w-full max-w-[1040px] px-4 pt-8 pb-20 sm:px-6 md:pt-14 md:pb-24">
+      <p className="font-hand text-[30px] leading-none text-pencil">{CONTACT_EYEBROW}</p>
+      <h1 className="mt-1 font-display text-[46px] leading-[1.02] font-extrabold tracking-[-0.02em] text-ink md:text-[72px]">
+        <Highlight className="-ml-2.5">{CONTACT_HEADING}</Highlight>
+      </h1>
+      <p className="mt-[18px] max-w-[560px] text-lg leading-[1.6] text-ink-body md:text-xl">
+        {CONTACT_INTRO}
+      </p>
+
+      <div className="mt-8 md:mt-10">
+        <ContactForm />
+      </div>
+
+      {links.length > 0 && (
+        <div className="mt-12 flex flex-wrap items-center gap-x-4 gap-y-3.5 md:mt-16">
+          <span className="font-hand text-[28px] text-pencil">{SKIP_FORM_LABEL}</span>
+          {links.map((l) => (
+            <PillButton
+              key={l.label}
+              variant="secondary"
+              href={l.href}
+              external={l.external}
+              className="min-h-11"
+            >
+              {l.label}
+            </PillButton>
+          ))}
         </div>
-      </section>
-    </div>
+      )}
+    </section>
   );
 }
