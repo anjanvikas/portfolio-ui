@@ -73,7 +73,7 @@ export function AssetUpload({
         }}
         className={cn(
           "flex w-full flex-col items-center justify-center gap-2 rounded-card border border-dashed border-ink/30 px-6 py-10 text-center text-ink shadow-paper transition-colors",
-          dragging ? "bg-highlight-sky/30" : "bg-sheet hover:bg-paper",
+          dragging ? "bg-glow-sky/30" : "bg-sheet hover:bg-paper",
         )}
       >
         <UploadCloud className="h-7 w-7" strokeWidth={2} aria-hidden="true" />
@@ -112,7 +112,7 @@ export function AssetUpload({
                   )}
                 >
                   {it.status === "done" ? (
-                    <span className="rounded-full bg-highlight-mint px-2 py-0.5 font-sans font-semibold text-ink">
+                    <span className="rounded-full bg-highlight-mint on-color px-2 py-0.5 font-sans font-semibold text-ink">
                       Uploaded
                     </span>
                   ) : it.status === "error" ? (

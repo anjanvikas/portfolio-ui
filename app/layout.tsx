@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Outfit, Caveat, Newsreader, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { themeScript } from "@/lib/theme-script";
 import { defaultOGImage, siteURL } from "@/lib/og";
 import "./globals.css";
-
-// Dark mode is disabled site-wide (forced light). This script actively strips
-// any stale `dark` class/localStorage choice from a prior visit so returning
-// visitors don't get stuck in dark mode. Kept inline so it runs before paint.
-const themeScript = `(function(){try{document.documentElement.classList.remove('dark');localStorage.removeItem('theme')}catch(e){}})();`;
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -63,6 +59,14 @@ export const metadata: Metadata = {
     description: "Portfolio of Anjan Vikas Reddy — engineer, builder, writer.",
     images: [homepageOGImage],
   },
+};
+
+// Browser chrome follows the system setting (not the lamp), which is acceptable.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FBF7EE" },
+    { media: "(prefers-color-scheme: dark)", color: "#15171C" },
+  ],
 };
 
 export default function RootLayout({

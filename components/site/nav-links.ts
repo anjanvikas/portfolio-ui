@@ -16,10 +16,10 @@ export const SAY_HI = { label: "Say hi", href: "/contact" } as const;
 
 // Full class strings so Tailwind can see them.
 export const ACTIVE_BG: Record<HighlightColor, string> = {
-  yellow: "bg-highlight-yellow",
-  sky: "bg-highlight-sky",
-  pink: "bg-highlight-pink",
-  mint: "bg-highlight-mint",
+  yellow: "bg-highlight-yellow on-color",
+  sky: "bg-highlight-sky on-color",
+  pink: "bg-highlight-pink on-color",
+  mint: "bg-highlight-mint on-color",
 };
 
 export function isActive(href: string, pathname: string): boolean {

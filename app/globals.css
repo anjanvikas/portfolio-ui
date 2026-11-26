@@ -82,15 +82,37 @@
   --color-cork-frame: var(--cork-frame);
   --color-code: var(--code);
   --color-code-ink: var(--code-ink);
-  --shadow-paper: 0 1px 2px rgb(31 27 22 / 0.08), 0 2px 6px rgb(31 27 22 / 0.06);
-  --shadow-lift: 0 10px 18px -6px rgb(31 27 22 / 0.22), 0 3px 6px rgb(31 27 22 / 0.1);
-  --shadow-pill: 0 3px 0 0 var(--highlight-yellow);
-  --shadow-note: 0 10px 18px -12px rgb(31 27 22 / 0.45);
-  --shadow-sticker: 0 4px 0 rgb(31 27 22 / 0.85);
-  --shadow-pin: 0 3px 0 rgb(31 27 22 / 0.35);
+  --color-focus: var(--focus-ring);
+  --color-table-head: var(--table-head);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-glow-yellow: var(--glow-yellow);
+  --color-glow-sky: var(--glow-sky);
+  --color-glow-pink: var(--glow-pink);
+  --color-glow-mint: var(--glow-mint);
+  --color-sticker-plain: var(--sticker-plain);
+  --color-polaroid: var(--polaroid);
+  --color-tint-sky: var(--tint-sky);
+  --color-tint-yellow: var(--tint-yellow);
+  --color-tint-pink: var(--tint-pink);
+  --color-tape-sky: var(--tape-sky);
+  --color-tape-pink: var(--tape-pink);
+  --color-tape-yellow: var(--tape-yellow);
+  --color-tape-mint: var(--tape-mint);
+  --color-pin-blue: var(--pin-blue);
+  --color-code-edge: var(--code-edge);
+  --color-cover-edge: var(--cover-edge);
+  --color-ink-on-color: var(--ink-on-color);
+  --color-pencil-on-color: var(--pencil-on-color);
+  --shadow-paper: var(--sh-paper);
+  --shadow-lift: var(--sh-lift);
+  --shadow-pill: 0 3px 0 0 var(--pill-shadow);
+  --shadow-note: var(--sh-note);
+  --shadow-sticker: var(--sh-sticker);
+  --shadow-pin: var(--sh-pin);
   --shadow-stack:
-    0 4px 0 -1px var(--sheet), 0 4px 0 0 var(--ink),
-    0 8px 0 -2px var(--sheet), 0 8px 0 -1px var(--ink);
+    0 4px 0 -1px var(--sheet), 0 4px 0 0 var(--stack-edge),
+    0 8px 0 -2px var(--sheet), 0 8px 0 -1px var(--stack-edge);
   --radius-card: 0.5rem;
 
   /* ---- Shared (shadcn) mappings ---- */
@@ -126,8 +148,11 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Every token has a light value here and a dark value in the .dark block below
+   (SCRUM-114). Components never know the theme: they only use tokens. Dark is a
+   designed palette (glow, not blocks), see docs/design-tokens.md section 3. */
 :root {
-  /* ---- NEW notebook palette (light) ---- */
+  color-scheme: light;
   --paper: #fbf7ee;
   --sheet: #fffdf8;
   --ink: #1f1b16;
@@ -152,16 +177,74 @@
   --paper-dot: #d9cfbd;
   --graph-line: #eae2d3;
   --code: #1f1b16;
-  /* Closed-notebook cover (login) and the footer strip: stays dark in dark mode */
+  /* Closed-notebook cover (login) and the footer strip. At night it becomes a
+     raised sheet with a faint edge (canvas), not a black slab. */
   --cover: #1f1b16;
   --cover-ink: #fbf7ee;
+  --cover-edge: transparent;
   --rule: 36px;
+
+  /* Borders: solid outlines. line-strong is for form-field boundaries only
+     (WCAG 1.4.11, >= 3:1 on sheet and paper). */
+  --line: #1f1b16;
+  /* Keyboard focus ring. Separate from --ink because on-color re-points --ink,
+     and a ring is drawn on the surface around the element, not on its fill. */
+  --focus-ring: #1f1b16;
+  --line-strong: #1f1b16;
+  /* Highlighter as a translucent glow (selection, swipe, tints). In light it is
+     the solid marker fill; at night it is a see-through glow. */
+  --glow-yellow: var(--highlight-yellow);
+  --glow-sky: var(--highlight-sky);
+  --glow-pink: var(--highlight-pink);
+  --glow-mint: var(--highlight-mint);
+  --pill-shadow: #ffe27a;
+  /* Markdown: table header fill, and the padded plate prose images sit on
+     (zero padding in light, so light is unchanged; the plate is a polaroid-like
+     print at night so transparent diagrams with dark strokes stay legible). */
+  --table-head: #a8d8ff;
+  --plate-pad: 0px;
+  --sticker-plain: #fffdf8;
+  --polaroid: #fffdf8;
+  --tint-sky: #d4ecff;
+  --tint-yellow: #fff3a8;
+  --tint-pink: #fdebf4;
+  /* Text on any light-in-dark surface; consumed by the on-color utility. */
+  --ink-on-color: #1f1b16;
+  --pencil-on-color: #5e574d;
+  --pen-red-on-color: #bb3628;
+  --pen-blue-on-color: #3567a8;
+  /* Tape keeps its light pastels at night (canvas): same value in both modes. */
+  --tape-sky: #a8d8ff;
+  --tape-pink: #ffc4e1;
+  --tape-yellow: #ffe27a;
+  --tape-mint: #bdebc8;
+  --pin-blue: #3b6fb6;
+  --code-edge: transparent;
+  --stack-edge: #1f1b16;
+  --lamp-fill: #ffe27a;
+
+  /* Code printout palette. Stays a dark sheet in both modes. Each hue is >= 4.5:1
+     on --code; see design-tokens.md. */
+  --code-ink: #f3ede1;
+  --code-comment: #a39a8b;
+  --code-keyword: #ffe27a;
+  --code-string: #ffc4e1;
+  --code-number: #a8d8ff;
+  --code-title: #bdebc8;
+
+  /* Shadows live in vars so .dark can deepen them. */
+  --sh-paper: 0 1px 2px rgb(31 27 22 / 0.08), 0 2px 6px rgb(31 27 22 / 0.06);
+  --sh-lift: 0 10px 18px -6px rgb(31 27 22 / 0.22), 0 3px 6px rgb(31 27 22 / 0.1);
+  --sh-note: 0 10px 18px -12px rgb(31 27 22 / 0.45);
+  --sh-sticker: 0 4px 0 rgb(31 27 22 / 0.85);
+  --sh-pin: 0 3px 0 rgb(31 27 22 / 0.35);
 
   /* motion presets */
   --motion-hop: 220ms;
   --motion-lift: 320ms;
   --motion-pop: 420ms;
   --motion-wobble: 500ms;
+  --motion-lamp: 500ms;
 
   /* shadcn vars mapped to notebook tokens */
   --background: var(--paper);
@@ -188,25 +271,72 @@
   --radius: 0.625rem;
 }
 
-/* DORMANT — dark mode is force-off (layout.tsx themeScript strips .dark).
-   Values from notebook-redesign.md Dark mode table; enabled in phase 10.
-   -fixed tokens deliberately stay literal light values. */
+/* Designed dark palette (SCRUM-114). Source: notebook-redesign.md "Dark mode"
+   table and the Night/MainDark/ProjectsDark/PostDark canvas. Rows from the doc
+   table are asserted by scripts/contrast/tokens.mjs (AC1 table). */
 .dark {
+  color-scheme: dark;
   --paper: #15171c;
   --sheet: #1d2027;
   --ink: #ece7de;
   --ink-body: #dcd6cb;
   --pencil: #a9a39a;
+  --line: #454b58;
+  --focus-ring: #ece7de;
+  --line-strong: #7d8594;
   --border: #454b58;
   --input: #454b58;
   --primary: #f2d16b;
-  --primary-foreground: #15171c;
-  --highlight-yellow: rgb(242 209 107 / 0.38);
+  --primary-foreground: #1d1a14;
+  --pill-shadow: #8a7426;
+  --table-head: #1c2430;
+  --plate-pad: 0.75rem;
+
+  --glow-yellow: rgb(242 209 107 / 0.38);
+  --glow-sky: rgb(120 180 240 / 0.4);
+  --glow-pink: rgb(230 130 180 / 0.4);
+  --glow-mint: rgb(110 200 140 / 0.38);
+  --highlight-yellow: #e6ce6e;
+  --highlight-sky: #8fb8db;
+  --highlight-pink: #d9a3bf;
+  --highlight-mint: #9ccba8;
   --sticky: #e3d58a;
+  --sticky-sky: #a9c6e0;
+  --sticky-mint: #a8d2b3;
+  --sticky-pink: #d9b1c6;
+  --sticker-plain: #c9c2b4;
+  --polaroid: #e9e4da;
+  --tint-sky: #1c2430;
+  --tint-yellow: #28241a;
+  --tint-pink: #2b1f27;
+  --ink-on-color: #1d1a14;
+  --pencil-on-color: #3e3830;
+  --pen-red-on-color: #8a2a20;
+  --pen-blue-on-color: #1a4580;
+
+  --rule-blue: #2a303b;
+  --margin-red: #7a3f46;
+  --paper-dot: #2a2e37;
+  --graph-line: #252932;
+  --cork: #4a3b2c;
+  --pen-red: #f28b82;
+  --pen-blue: #9fc9f0;
+  --pin-green: #2e9e5b;
+
   --code: #0f1115;
-  --cover: #0f1115;
+  --code-ink: #e6e1d8;
+  --code-edge: #2e333d;
+  --cover: #1d2027;
   --cover-ink: #ece7de;
-  /* TODO phase 10: sky/pink/mint glows, rule-blue, margin-red, cork, pen-red, shadows */
+  --cover-edge: #2e333d;
+  --stack-edge: #3a3f4b;
+  --lamp-fill: none;
+
+  --sh-paper: 0 1px 2px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.3);
+  --sh-lift: 0 12px 20px -12px rgb(0 0 0 / 0.6), 0 3px 6px rgb(0 0 0 / 0.35);
+  --sh-note: 0 10px 18px -12px rgb(0 0 0 / 0.55);
+  --sh-sticker: 0 4px 0 rgb(0 0 0 / 0.85);
+  --sh-pin: 0 3px 0 rgb(0 0 0 / 0.35);
 }
 
 /* ---- Paper utilities (pure gradients, no images) ---- */
@@ -283,6 +413,24 @@
   transition-duration: var(--motion-lift);
 }
 
+/* Text on a light-in-dark surface (sticky, sticker, marker fill, polaroid).
+   Re-points the text tokens at the element, so every descendant using
+   text-ink / text-ink-body / text-pencil turns dark at night. No-op in light. */
+@utility on-color {
+  --ink: var(--ink-on-color);
+  --ink-body: var(--ink-on-color);
+  --pencil: var(--pencil-on-color);
+  --pen-red: var(--pen-red-on-color);
+  --pen-blue: var(--pen-blue-on-color);
+  color: var(--ink);
+  /* A focusable descendant is ringed over the dark-on-light fill, so it takes
+     the dark ring; the element itself is ringed over the page and keeps the
+     page ring. */
+  & :focus-visible {
+    --focus-ring: var(--ink-on-color);
+  }
+}
+
 /* ---- Doodle draw-on (SCRUM-106). Paths use pathLength="1". ---- */
 @utility doodle-pending {
   & path,
@@ -306,20 +454,27 @@
 
 @layer base {
   * {
-    @apply border-border outline-ink;
+    @apply border-border outline-focus;
   }
   /* Global keyboard focus indicator: solid ink, >= 3:1 on every surface
      (WCAG 1.4.11). Component classes (focus-visible:outline-*) override it. */
   :focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
   /* Dark / ink surfaces (code printouts, covers, ink pills): a light ring so the
      indicator stays >= 3:1 where the ink default would vanish. */
   .bg-code :focus-visible,
-  .bg-cover :focus-visible,
-  .bg-ink :focus-visible {
+  .bg-cover :focus-visible {
     outline-color: var(--code-ink);
+  }
+  /* Primary / ink fills flip with the theme, so the ring uses the contrasting
+     token: sheet on the ink pill (light), primary-foreground on the yellow pill (dark). */
+  .bg-primary :focus-visible {
+    outline-color: var(--primary-foreground);
+  }
+  .bg-ink :focus-visible {
+    outline-color: var(--sheet);
   }
   body {
     @apply bg-background text-foreground;
@@ -329,7 +484,7 @@
     @apply font-sans;
   }
   ::selection {
-    background: var(--highlight-yellow);
+    background: var(--glow-yellow);
     color: var(--ink);
   }
 }
@@ -363,18 +518,6 @@
 }
 .md-callout .md-ruled:last-child {
   padding-bottom: 0;
-}
-
-/* Code printout palette. Literals, not the theme-flipping tokens: the printout
-   stays a dark sheet in dark mode too (SCRUM-114). Each colour is >= 4.5:1 on
-   --code (#1f1b16); see design-tokens.md. */
-:root {
-  --code-ink: #f3ede1;
-  --code-comment: #a39a8b;
-  --code-keyword: #ffe27a;
-  --code-string: #ffc4e1;
-  --code-number: #a8d8ff;
-  --code-title: #bdebc8;
 }
 
 .hljs {
@@ -427,6 +570,14 @@
 }
 .hljs-strong {
   font-weight: 700;
+}
+
+/* Lamp switch (SCRUM-114): the theme flip runs inside a view transition, which
+   cross-fades the whole page (gradients included) in ~500 ms. setTheme skips
+   the transition under prefers-reduced-motion, so the flip is instant there. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-lamp);
 }
 
 /* Reduced motion: state changes become instant. Static tilts are kept; every

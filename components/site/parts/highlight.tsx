@@ -5,10 +5,10 @@ export type HighlightColor = "yellow" | "sky" | "pink" | "mint";
 
 const BG: Record<HighlightColor, string> = {
   yellow:
-    "bg-[linear-gradient(180deg,transparent_50%,var(--highlight-yellow)_50%_92%,transparent_92%)]",
-  sky: "bg-[linear-gradient(180deg,transparent_50%,var(--highlight-sky)_50%_92%,transparent_92%)]",
-  pink: "bg-[linear-gradient(180deg,transparent_50%,var(--highlight-pink)_50%_92%,transparent_92%)]",
-  mint: "bg-[linear-gradient(180deg,transparent_50%,var(--highlight-mint)_50%_92%,transparent_92%)]",
+    "bg-[linear-gradient(180deg,transparent_50%,var(--glow-yellow)_50%_92%,transparent_92%)]",
+  sky: "bg-[linear-gradient(180deg,transparent_50%,var(--glow-sky)_50%_92%,transparent_92%)]",
+  pink: "bg-[linear-gradient(180deg,transparent_50%,var(--glow-pink)_50%_92%,transparent_92%)]",
+  mint: "bg-[linear-gradient(180deg,transparent_50%,var(--glow-mint)_50%_92%,transparent_92%)]",
 };
 
 const SIZE_OVERRIDE = /(^|\s)(\S+:)?text-(xs|sm|base|lg|\d?xl|\[)/;

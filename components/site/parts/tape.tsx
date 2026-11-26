@@ -4,10 +4,10 @@ import { withTilt } from "@/lib/tilt";
 export type TapeColor = "sky" | "pink" | "yellow" | "mint";
 
 const COLOR: Record<TapeColor, string> = {
-  sky: "bg-highlight-sky/80",
-  pink: "bg-highlight-pink/80",
-  yellow: "bg-highlight-yellow/80",
-  mint: "bg-highlight-mint/80",
+  sky: "bg-tape-sky/80",
+  pink: "bg-tape-pink/80",
+  yellow: "bg-tape-yellow/80",
+  mint: "bg-tape-mint/80",
 };
 const SIZE = {
   sm: "w-20 h-6",

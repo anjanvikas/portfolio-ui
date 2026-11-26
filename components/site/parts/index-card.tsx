@@ -37,14 +37,14 @@ export function IndexCard({
     "--rule": `${rule}px`,
   } as CSSProperties);
   const classes = cn(
-    "relative block rotate-(--tilt) paper-ruled border-[1.5px] border-ink rounded-[6px] text-ink",
+    "relative block rotate-(--tilt) paper-ruled border-[1.5px] border-line rounded-[6px] text-ink",
     "leading-(--rule)",
     hasMargin ? "pr-7 pl-[calc(var(--card-margin,70px)+22px)]" : "px-[22px]",
     stacked && "shadow-stack",
     doLift && (stacked ? LIFT_CLASSES.replace("hover:shadow-lift", "") : LIFT_CLASSES),
     doLift && stacked && "hover:[box-shadow:var(--shadow-lift),var(--shadow-stack)]",
     doLift && href && (stacked ? LIFT_FOCUS_CLASSES.replace("focus-visible:shadow-lift", "") : LIFT_FOCUS_CLASSES),
-    href && "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+    href && "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
     className,
   );
   const inner = (

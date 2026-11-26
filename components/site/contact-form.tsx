@@ -48,7 +48,7 @@ const EMPTY: ContactInput = { name: "", email: "", message: "" };
 const LABEL =
   "block font-mono text-xs tracking-[0.08em] text-pencil uppercase";
 const FOCUS =
-  "focus-visible:bg-highlight-yellow/25 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ink";
+  "focus-visible:bg-glow-yellow/25 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 // The postcard (SCRUM-111). Behaviour is unchanged from the old form: same
 // fields, ids, validation and submitContact(). The card is not tilted (it is a
@@ -136,7 +136,7 @@ export function ContactForm() {
           <div aria-hidden="true" className="relative h-32 w-28 shrink-0">
             <div
               style={withTilt(3)}
-              className="absolute top-2 left-2 h-28 w-24 rotate-(--tilt) rounded-[4px] border-2 border-ink bg-highlight-yellow shadow-[0_0_0_5px_var(--sheet),0_0_0_7px_var(--ink)]"
+              className="absolute top-2 left-2 h-28 w-24 rotate-(--tilt) rounded-[4px] border-2 border-line bg-highlight-yellow on-color shadow-[0_0_0_5px_var(--sheet),0_0_0_7px_var(--foreground)]"
             />
             <Postmark
               date={stampDate}
@@ -168,9 +168,9 @@ export function ContactForm() {
                 setPhase("writing");
               }}
               className={cn(
-                "mt-[18px] min-h-11 rounded-full border-2 border-ink bg-sheet px-[22px] py-2.5 text-base font-semibold text-ink",
+                "mt-[18px] min-h-11 rounded-full border-2 border-line bg-sheet px-[22px] py-2.5 text-base font-semibold text-ink",
                 PILL_HOP_CLASSES,
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
               )}
             >
               {SEND_ANOTHER}
@@ -183,7 +183,7 @@ export function ContactForm() {
             onSubmit={onSubmit}
             noValidate
             className={cn(
-              "relative flex flex-col rounded-[10px] border-2 border-ink bg-sheet shadow-paper md:flex-row",
+              "relative flex flex-col rounded-[10px] border-2 border-line bg-sheet shadow-paper md:flex-row",
               "motion-safe:transition-[translate,opacity] motion-safe:duration-500 motion-safe:ease-spring",
               phase === "postmarked" && "motion-safe:translate-x-[110%] motion-safe:opacity-0",
             )}
@@ -259,10 +259,10 @@ export function ContactForm() {
                   className={cn(
                     "block h-28 min-w-24 w-24 rotate-(--tilt) cursor-pointer border-0 bg-transparent p-0",
                     PILL_HOP_CLASSES,
-                    "focus-visible:outline-2 focus-visible:outline-offset-[10px] focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-70",
+                    "focus-visible:outline-2 focus-visible:outline-offset-[10px] focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-70",
                   )}
                 >
-                  <span className="relative flex size-full flex-col items-center justify-center gap-1.5 rounded-[4px] border-2 border-ink bg-highlight-yellow font-display font-extrabold text-ink shadow-[0_0_0_5px_var(--sheet),0_0_0_7px_var(--ink)]">
+                  <span className="relative flex size-full flex-col items-center justify-center gap-1.5 rounded-[4px] border-2 border-line bg-highlight-yellow on-color font-display font-extrabold text-ink shadow-[0_0_0_5px_var(--sheet),0_0_0_7px_var(--foreground)]">
                     <svg
                       aria-hidden="true"
                       focusable="false"
@@ -340,7 +340,7 @@ function AddressLine({
         aria-describedby={error ? `${id}-error` : undefined}
         className={cn(
           "mt-0.5 block h-11 w-full rounded-none border-0 border-b-2 bg-transparent px-1 font-display text-lg text-ink outline-hidden placeholder:text-pencil",
-          error ? "border-pen-red" : "border-ink",
+          error ? "border-pen-red" : "border-line-strong",
           FOCUS,
         )}
       />

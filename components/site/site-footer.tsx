@@ -35,7 +35,7 @@ export async function SiteFooter() {
 
   return (
     <footer className="mx-auto w-full max-w-[1200px] px-4 pb-16 pt-14 md:px-6 md:pb-20 md:pt-[72px]">
-      <div className="relative flex flex-wrap items-center justify-between gap-8 rounded-[18px] bg-cover p-8 text-cover-ink md:p-12">
+      <div className="relative flex flex-wrap items-center justify-between gap-8 rounded-[18px] border border-cover-edge bg-cover p-8 text-cover-ink md:p-12">
         <div>
           <p className="font-hand text-[30px] text-highlight-yellow">
             you made it to the last page!
@@ -72,7 +72,7 @@ export async function SiteFooter() {
                   href={l.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block py-2 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  className="inline-block py-2 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   {socialLabel(l.name)}
                 </Link>

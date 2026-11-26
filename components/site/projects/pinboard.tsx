@@ -50,9 +50,9 @@ export function Pinboard({ projects }: { projects: ProjectCard[] }) {
                 aria-pressed={on}
                 onClick={() => setActive(tab.key)}
                 className={cn(
-                  "min-h-12 shrink-0 rounded-t-[14px] border-2 border-b-0 border-ink px-5 font-display text-lg font-bold text-ink",
+                  "min-h-12 shrink-0 rounded-t-[14px] border-2 border-b-0 border-line px-5 font-display text-lg font-bold text-ink",
                   "transition-[translate] duration-hop ease-spring motion-safe:hover:-translate-y-1",
-                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
                   on ? cn(TAB_TINTS[i % TAB_TINTS.length], "translate-y-0.5") : "translate-y-2 bg-paper",
                 )}
               >
@@ -65,7 +65,7 @@ export function Pinboard({ projects }: { projects: ProjectCard[] }) {
       <p role="status" aria-live="polite" className="sr-only">
         {status}
       </p>
-      <div className="paper-cork relative rounded-[18px] border-2 border-ink px-5 pt-10 pb-14 md:px-10 md:pt-14 md:pb-20">
+      <div className="paper-cork relative rounded-[18px] border-2 border-line px-5 pt-10 pb-14 md:px-10 md:pt-14 md:pb-20">
         {projects.length === 0 ? (
           <StickyNote tilt={0} lift={false} fastener="pin" className="mx-auto max-w-sm">
             <p className="font-hand text-[26px] leading-snug">{EMPTY_BOARD}</p>

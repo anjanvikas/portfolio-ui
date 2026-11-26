@@ -154,7 +154,7 @@ export function ImagePicker({
         // A click on the backdrop lands on the <dialog> element itself.
         if (e.target === dialogRef.current) dialogRef.current?.close();
       }}
-      className="m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-3xl overflow-hidden rounded-card border border-ink/15 bg-paper p-0 text-ink shadow-lift backdrop:bg-ink/40"
+      className="m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-3xl overflow-hidden rounded-card border border-ink/15 bg-paper p-0 text-ink shadow-lift backdrop:bg-black/50"
     >
       {open && (
         <div className="flex max-h-[85vh] flex-col">

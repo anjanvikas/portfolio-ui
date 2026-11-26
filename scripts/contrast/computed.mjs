@@ -1,6 +1,8 @@
 // Computed-style contrast audit over the public pages (axe color-contrast +
 // a custom walker for what axe marks "incomplete"). Run against a production
 // build:  AUDIT_BASE_URL=http://localhost:3100 npm run audit:contrast:pages
+// Both colour schemes are audited (--scheme=light|dark|both, default both), with no
+// stored lamp choice, which exercises the system-default path (AC2).
 // Needs the Go API up (AUDIT_API_URL, default http://localhost:8081) and the
 // installed Google Chrome (playwright-core, channel "chrome").
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -12,7 +14,9 @@ import { resolveTargets } from "../audit-targets.mjs";
 
 const BASE = process.env.AUDIT_BASE_URL ?? "http://localhost:3100";
 const here = dirname(fileURLToPath(import.meta.url));
-const OUT = process.env.AUDIT_OUT_DIR ?? join(here, "../../../.claude/work/SCRUM-112");
+const OUT = process.env.AUDIT_OUT_DIR ?? join(here, "../../../.claude/work/SCRUM-114");
+const schemeArg = (process.argv.find((a) => a.startsWith("--scheme=")) ?? "--scheme=both").split("=")[1];
+const SCHEMES = schemeArg === "both" ? ["light", "dark"] : [schemeArg];
 const VIEWPORTS = [
   { name: "375", width: 375, height: 812 },
   { name: "1440", width: 1440, height: 900 },
@@ -51,6 +55,28 @@ function walker() {
     return el.tagName.toLowerCase() + (cls ? "." + cls : "");
   };
   // Resolve the background behind `el`: composite ancestors until opaque.
+  // A decorative absolutely-positioned layer (e.g. the torn sticky's clipped bg
+  // span, aria-hidden, empty, inset-0) paints behind the text but is a sibling,
+  // not an ancestor. Find such a layer under `el`'s ancestors that covers the
+  // text box and carries an opaque background.
+  function siblingLayer(el) {
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    for (let n = el.parentElement, depth = 0; n && depth < 4; n = n.parentElement, depth++) {
+      for (const k of n.children) {
+        if (k === el || k.contains(el) || k.childElementCount || k.textContent.trim()) continue;
+        if (getComputedStyle(k).position !== "absolute") continue;
+        // only layers painted before (beneath) the text
+        if (!(k.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+        const kr = k.getBoundingClientRect();
+        if (kr.width === 0 || cx < kr.left || cx > kr.right || cy < kr.top || cy > kr.bottom) continue;
+        const c = rgba(getComputedStyle(k).backgroundColor);
+        if (c.a >= 1) return c;
+      }
+    }
+    return null;
+  }
   function background(el) {
     const layers = [];
     let grad = false;
@@ -63,6 +89,9 @@ function walker() {
         if (c.a >= 1) break;
       }
     }
+    // The sibling layer sits above the ancestors' fill and below the text.
+    const sib = siblingLayer(el);
+    if (sib) layers.unshift(sib);
     let base = { r: 255, g: 255, b: 255, a: 1 };
     for (let i = layers.length - 1; i >= 0; i--) base = over(layers[i], base);
     return { color: base, grad };
@@ -160,19 +189,25 @@ const routes = [
   ["/about", "about"],
   ["/contact", "contact"],
   ["/this-page-does-not-exist", "404"],
+  ["/blog/does-not-exist-404", "404 shell (missing blog slug)"],
+  ["/projects/does-not-exist-404", "404 shell (missing project slug)"],
+  ["/admin/login", "admin login"],
 ];
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const results = [];
 
-async function audit(route, label, vp, motion) {
+async function audit(route, label, vp, motion, scheme) {
   const ctx = await browser.newContext({
     viewport: { width: vp.width, height: vp.height },
     reducedMotion: motion ? "no-preference" : "reduce",
-    colorScheme: "light",
+    colorScheme: scheme,
   });
   const page = await ctx.newPage();
   await page.goto(BASE + route, { waitUntil: "networkidle" });
+  // AC2: no stored choice, so the system scheme decides.
+  const isDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
+  const schemeOk = isDark === (scheme === "dark");
   // Scroll through so lazy content mounts (Mermaid, images).
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 600) {
@@ -186,7 +221,7 @@ async function audit(route, label, vp, motion) {
   const axe = await new AxeBuilder({ page }).withTags(["wcag2aa"]).withRules(["color-contrast"]).analyze();
   const rows = await page.evaluate(walker);
   const entry = {
-    route, label, viewport: vp.name, motion,
+    route, label, scheme, schemeOk, viewport: vp.name, motion,
     axeViolations: axe.violations.flatMap((v) => v.nodes.map((n) => ({ selector: n.target.join(" "), summary: n.any?.[0]?.message ?? v.help }))),
     axeIncomplete: axe.incomplete.flatMap((v) => v.nodes.map((n) => ({ selector: n.target.join(" "), summary: n.any?.[0]?.message ?? v.help }))),
     rows,
@@ -258,15 +293,38 @@ async function focusPass(page) {
   return out;
 }
 
-for (const vp of VIEWPORTS) {
-  for (const [route, label] of routes) await audit(route, label, vp, false);
-  await audit("/", "home (motion on)", vp, true);
+for (const scheme of SCHEMES) {
+  for (const vp of VIEWPORTS) {
+    for (const [route, label] of routes) await audit(route, label, vp, false, scheme);
+    await audit("/", "home (motion on)", vp, true, scheme);
+  }
+}
+
+// AC2 regression: a stored choice beats the system setting (lamp persists).
+const override = [];
+for (const [system, stored] of [["dark", "light"], ["light", "dark"]]) {
+  const ctx = await browser.newContext({ colorScheme: system });
+  await ctx.addInitScript((v) => localStorage.setItem("theme", v), stored);
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  const dark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
+  override.push({ system, stored, ok: dark === (stored === "dark") });
+  await ctx.close();
 }
 await browser.close();
 
+// Regression: on-color surfaces must be MEASURED, not skipped. Dark-mode sticky,
+// marker, sticker and polaroid fills (globals.css .dark) are matched by resolved
+// background in the walker rows; the dark home page has stickies and stickers,
+// so zero matches means the audit lost them (or on-color text was never reached).
+const ON_COLOR_BG = new Set(["#e3d58a", "#a9c6e0", "#a8d2b3", "#d9b1c6", "#e6ce6e", "#8fb8db", "#d9a3bf", "#9ccba8", "#c9c2b4", "#e9e4da"]);
+const onColorRows = results
+  .filter((e) => e.scheme === "dark" && e.route === "/")
+  .reduce((n, e) => n + e.rows.filter((r) => ON_COLOR_BG.has(r.bg)).length, 0);
+
 // ---- report ----
 let failures = 0;
-const md = [`# SCRUM-112 contrast audit (computed styles)`, "", `Base: ${BASE}. Generated ${new Date().toISOString()}. Threshold 4.5:1 text, 3:1 focus.`, ""];
+const md = [`# SCRUM-114 contrast audit (computed styles)`, "", `Base: ${BASE}. Generated ${new Date().toISOString()}. Threshold 4.5:1 text, 3:1 focus.`, ""];
 for (const e of results) {
   const bad = e.rows.filter((r) => r.ratio < 4.5 && !r.grad);
   const gradLow = e.rows.filter((r) => r.ratio < 4.5 && r.grad);
@@ -274,8 +332,9 @@ for (const e of results) {
   const hoverBad = e.hover.filter((r) => r.ratio < 4.5 && !r.grad);
   const focusBad = e.focus.filter((f) => f.outlineRatio !== null && f.outlineRatio < 3);
   const noFocus = e.focus.filter((f) => f.outline === "none");
+  if (!e.schemeOk) failures++;
   failures += bad.length + e.axeViolations.length + hoverBad.length + focusBad.length + noFocus.length;
-  md.push(`## ${e.label} (${e.route}) @ ${e.viewport}${e.motion ? " motion on" : ""}`, "");
+  md.push(`## ${e.label} (${e.route}) [${e.scheme}] @ ${e.viewport}${e.motion ? " motion on" : ""}`, "");
   md.push(`- axe violations: ${e.axeViolations.length}; axe incomplete: ${e.axeIncomplete.length}; text nodes: ${e.rows.length}; below 4.5 (resolved bg): ${bad.length}; gradient-base rows (verify by eye): ${gradRows.length} (${gradLow.length} below 4.5)`);
   md.push(`- hover rows: ${e.hover.length}, below 4.5: ${hoverBad.length}; focus stops: ${e.focus.length}, indicator < 3:1: ${focusBad.length}, no outline: ${noFocus.length}`, "");
   const table = (rows, cols) => {
@@ -290,6 +349,13 @@ for (const e of results) {
   table(hoverBad, ["selector", "text", "fg", "bg", "ratio"]);
   table(focusBad, ["selector", "outline", "outlineRatio"]);
 }
+for (const o of override) {
+  if (!o.ok) failures++;
+  md.push(`- system ${o.system} + stored ${o.stored}: ${o.ok ? "stored choice wins" : "**stored choice ignored**"}`);
+}
+const onColorOk = !SCHEMES.includes("dark") || onColorRows > 0;
+if (!onColorOk) failures++;
+md.push(`- on-color text rows measured on dark home: ${onColorRows} ${onColorOk ? "(ok)" : "(**none: audit is not seeing on-color surfaces**)"}`);
 md.push(`**${failures === 0 ? "PASS" : "FAIL"}**: ${failures} finding(s).`);
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, "contrast.json"), JSON.stringify(results, null, 2));

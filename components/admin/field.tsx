@@ -54,7 +54,7 @@ export function fieldCls(
   opts?: { mono?: boolean },
 ) {
   return cn(
-    "w-full rounded-md border border-ink/20 bg-sheet px-3 py-2 text-sm text-ink placeholder:text-pencil transition-colors focus-visible:border-ink focus-visible:bg-highlight-yellow/25",
+    "w-full rounded-md border border-line-strong bg-sheet px-3 py-2 text-sm text-ink placeholder:text-pencil transition-colors focus-visible:border-line focus-visible:bg-glow-yellow/25",
     opts?.mono && "font-mono",
     error && "border-pen-red",
   );

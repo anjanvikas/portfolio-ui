@@ -77,10 +77,10 @@ export const ALERT_STYLE: Record<
   AlertKind | "plain",
   { bg: string; label: string; tape: "sky" | "mint" | "yellow" | "pink" }
 > = {
-  plain: { bg: "bg-sticky", label: "", tape: "yellow" },
-  note: { bg: "bg-sticky-sky", label: "note", tape: "sky" },
-  tip: { bg: "bg-sticky-mint", label: "tip", tape: "mint" },
-  important: { bg: "bg-sticky", label: "important", tape: "yellow" },
-  warning: { bg: "bg-sticky-pink", label: "heads up", tape: "pink" },
-  caution: { bg: "bg-sticky-pink", label: "careful", tape: "pink" },
+  plain: { bg: "bg-sticky on-color", label: "", tape: "yellow" },
+  note: { bg: "bg-sticky-sky on-color", label: "note", tape: "sky" },
+  tip: { bg: "bg-sticky-mint on-color", label: "tip", tape: "mint" },
+  important: { bg: "bg-sticky on-color", label: "important", tape: "yellow" },
+  warning: { bg: "bg-sticky-pink on-color", label: "heads up", tape: "pink" },
+  caution: { bg: "bg-sticky-pink on-color", label: "careful", tape: "pink" },
 };

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { PillButton } from "../parts/pill-button";
 import { SCENE_PANELS } from "./scene-panels";
 
-const TINTS = ["bg-sticky-sky", "bg-sticky", "bg-sticky-pink"] as const;
+const TINTS = ["bg-tint-sky", "bg-tint-yellow", "bg-tint-pink"] as const;
 
 // "What I'm looking for": ticking a box draws a panel; all three reveal the
 // "Let's chat" CTA. The reveal is plain conditional rendering (AC3), never
@@ -27,7 +27,7 @@ export function LookingFor({
     setDone((d) => d.map((v, i) => (i === k ? !v : v)));
 
   return (
-    <div className="flex flex-wrap gap-8 rounded-[18px] border-2 border-ink bg-sheet p-6 md:gap-10 md:p-11">
+    <div className="flex flex-wrap gap-8 rounded-[18px] border-2 border-line bg-sheet p-6 md:gap-10 md:p-11">
       <div className="min-w-0 flex-[1_1_340px]">
         <h2 className="font-display text-[32px] font-extrabold text-ink md:text-[40px]">
           What I&rsquo;m looking for
@@ -50,13 +50,13 @@ export function LookingFor({
                 aria-pressed={done[k]}
                 onClick={() => toggle(k)}
                 className={cn(
-                  "flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-[14px] border-2 border-ink px-[18px] py-3 text-left font-display text-lg font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:text-xl",
+                  "flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-[14px] border-2 border-line px-[18px] py-3 text-left font-display text-lg font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:text-xl",
                   done[k] ? TINTS[k % TINTS.length] : "bg-sheet",
                 )}
               >
                 <span
                   aria-hidden="true"
-                  className="flex size-[30px] shrink-0 -rotate-3 items-center justify-center rounded-md border-[2.5px] border-ink bg-sheet"
+                  className="flex size-[30px] shrink-0 -rotate-3 items-center justify-center rounded-md border-[2.5px] border-line-strong bg-sheet"
                 >
                   {done[k] && (
                     <Check
@@ -104,7 +104,7 @@ export function LookingFor({
           <div
             key={k}
             className={cn(
-              "relative min-h-[180px] overflow-hidden rounded-xl border-2 border-ink md:min-h-[300px]",
+              "relative min-h-[180px] overflow-hidden rounded-xl border-2 border-line md:min-h-[300px]",
               TINTS[k % TINTS.length],
             )}
           >

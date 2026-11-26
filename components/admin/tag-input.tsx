@@ -72,7 +72,7 @@ export function TagInput({
           {tags.map((tag) => (
             <li
               key={tag}
-              className="inline-flex items-center gap-1 rounded-full bg-highlight-sky px-2.5 py-0.5 font-mono text-xs text-ink"
+              className="inline-flex items-center gap-1 rounded-full bg-highlight-sky on-color px-2.5 py-0.5 font-mono text-xs text-ink"
             >
               {tag}
               <button
@@ -112,7 +112,7 @@ export function TagInput({
           id={listId}
           ref={listRef}
           aria-label="Tag suggestions"
-          className="mt-1 overflow-hidden rounded-md border border-ink/20 bg-sheet"
+          className="mt-1 overflow-hidden rounded-md border border-line-strong bg-sheet"
           onKeyDown={(e) => {
             if (e.key === "ArrowDown" || e.key === "ArrowUp") {
               e.preventDefault();
@@ -125,7 +125,7 @@ export function TagInput({
               <button
                 type="button"
                 onClick={() => add(m)}
-                className="block w-full px-3 py-1.5 text-left font-mono text-sm transition-colors hover:bg-highlight-yellow/40 focus-visible:bg-highlight-yellow/40"
+                className="block w-full px-3 py-1.5 text-left font-mono text-sm transition-colors hover:bg-glow-yellow/40 focus-visible:bg-glow-yellow/40"
               >
                 {m}
               </button>
@@ -136,7 +136,7 @@ export function TagInput({
               <button
                 type="button"
                 onClick={() => add(query)}
-                className="block w-full px-3 py-1.5 text-left font-mono text-sm transition-colors hover:bg-highlight-yellow/40 focus-visible:bg-highlight-yellow/40"
+                className="block w-full px-3 py-1.5 text-left font-mono text-sm transition-colors hover:bg-glow-yellow/40 focus-visible:bg-glow-yellow/40"
               >
                 + create “{trimmed}”
               </button>

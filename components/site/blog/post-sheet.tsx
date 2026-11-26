@@ -25,7 +25,7 @@ export function PostSheet({
         "relative min-w-0 overflow-clip bg-sheet",
         compact
           ? "rounded-card border border-ink/15 pt-5 pr-3.5 pb-12 pl-[calc(var(--sheet-margin)+12px)] shadow-paper [--rule:32px] [--sheet-margin:28px] [&_:not(pre)>code]:[overflow-wrap:anywhere] [&_pre]:overflow-x-auto"
-          : "rounded-[10px] border-2 border-ink pt-5 pr-3.5 pb-12 pl-[calc(var(--sheet-margin)+12px)] shadow-stack [--rule:32px] [--sheet-margin:28px] md:pt-14 md:pr-16 md:pb-[72px] md:pl-[calc(var(--sheet-margin)+32px)] md:[--rule:36px] md:[--sheet-margin:80px]",
+          : "rounded-[10px] border-2 border-line pt-5 pr-3.5 pb-12 pl-[calc(var(--sheet-margin)+12px)] shadow-stack [--rule:32px] [--sheet-margin:28px] md:pt-14 md:pr-16 md:pb-[72px] md:pl-[calc(var(--sheet-margin)+32px)] md:[--rule:36px] md:[--sheet-margin:80px]",
       )}
     >
       <span

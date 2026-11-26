@@ -31,7 +31,7 @@ export function FeaturedBoard({ projects }: { projects: ProjectCard[] }) {
           See the whole board →
         </PillButton>
       </div>
-      <div className="paper-cork mt-8 rounded-[18px] border-2 border-ink px-5 pt-10 pb-12 md:mt-11 md:px-8">
+      <div className="paper-cork mt-8 rounded-[18px] border-2 border-line px-5 pt-10 pb-12 md:mt-11 md:px-8">
         <ul
           className={cn(
             "grid grid-cols-1 gap-8",

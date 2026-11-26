@@ -9,9 +9,11 @@ import { NavTabs } from "./nav-tabs";
 export function NavShell({
   logo,
   sayHi,
+  lamp,
 }: {
   logo: ReactNode;
   sayHi: ReactNode;
+  lamp: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -39,13 +41,16 @@ export function NavShell({
 
   return (
     <>
-      <div className="flex items-center justify-between gap-4 rounded-full border-2 border-ink bg-sheet py-2 pl-4 pr-2 md:py-3 md:pl-[22px] md:pr-3.5">
+      <div className="flex items-center justify-between gap-4 rounded-full border-2 border-line bg-sheet py-2 pl-4 pr-2 md:py-3 md:pl-[22px] md:pr-3.5">
         {logo}
         <div className="flex items-center gap-1.5">
           <div className="hidden md:block">
             <NavTabs variant="strip" />
           </div>
+          {/* Desktop: lamp sits left of Say hi. Mobile: right of it, before the menu. */}
+          <div className="hidden md:block">{lamp}</div>
           {sayHi}
+          <div className="md:hidden">{lamp}</div>
           <button
             ref={toggleRef}
             type="button"
@@ -53,7 +58,7 @@ export function NavShell({
             aria-controls="nav-drawer"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-ink bg-sheet text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-line bg-sheet text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:hidden"
           >
             {open ? (
               <X aria-hidden="true" className="h-5 w-5" />
@@ -66,7 +71,7 @@ export function NavShell({
       <div
         id="nav-drawer"
         hidden={!open}
-        className="mt-2 rounded-[18px] border-2 border-ink bg-sheet p-3 md:hidden"
+        className="mt-2 rounded-[18px] border-2 border-line bg-sheet p-3 md:hidden"
       >
         <NavTabs variant="drawer" onNavigate={() => setOpen(false)} />
       </div>

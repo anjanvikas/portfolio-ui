@@ -28,7 +28,7 @@ export function NavTabs({
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "rounded-full font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                "rounded-full font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
                 drawer
                   ? "block min-h-11 w-full px-5 py-3 text-lg"
                   : cn("px-4 py-2.5 text-[17px]", PILL_HOP_CLASSES),

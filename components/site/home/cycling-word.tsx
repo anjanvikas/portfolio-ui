@@ -10,7 +10,6 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { tiltStyle } from "@/lib/tilt";
-import { ACTIVE_BG } from "../nav-links";
 import type { HighlightColor } from "../parts/highlight";
 
 const RM_QUERY = "(prefers-reduced-motion: reduce)";
@@ -116,6 +115,14 @@ function useHeadline(): HeadlineState {
  * The hero <h1>. Accessible name is the static sentence; the visual prefix and
  * cycling word are aria-hidden (no aria-live, it would announce every tick).
  */
+// Hero word: the see-through glow per colour (same as the marker fill in light).
+const GLOW_BG: Record<HighlightColor, string> = {
+  yellow: "bg-glow-yellow",
+  sky: "bg-glow-sky",
+  pink: "bg-glow-pink",
+  mint: "bg-glow-mint",
+};
+
 export function CyclingWord({
   words,
   srText,
@@ -138,7 +145,7 @@ export function CyclingWord({
           style={tiltStyle(-1.5)}
           className={cn(
             "inline-block rotate-(--tilt) rounded-md px-3.5 motion-safe:animate-pop",
-            ACTIVE_BG[current.color],
+            GLOW_BG[current.color],
           )}
         >
           {current.word}
@@ -171,7 +178,7 @@ export function HeadlinePause() {
       type="button"
       aria-pressed={paused}
       onClick={toggle}
-      className="inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-sheet px-4 font-display text-sm font-semibold text-ink aria-pressed:bg-highlight-yellow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      className="inline-flex min-h-11 items-center rounded-full border-2 border-line bg-sheet px-4 font-display text-sm font-semibold text-ink aria-pressed:bg-highlight-yellow aria-pressed:on-color focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       Pause headline
     </button>

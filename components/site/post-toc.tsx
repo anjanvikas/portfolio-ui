@@ -83,7 +83,7 @@ export function PostToc({ headings }: { headings: Heading[] }) {
     <nav
       aria-label="On this page"
       style={withTilt(-1.5)}
-      className="relative hidden rotate-(--tilt) rounded-[6px] border-2 border-ink bg-sheet px-6 pt-[26px] pb-[22px] min-[980px]:block"
+      className="relative hidden rotate-(--tilt) rounded-[6px] border-2 border-line bg-sheet px-6 pt-[26px] pb-[22px] min-[980px]:block"
     >
       <Tape color="mint" tilt={3} className="absolute -top-3.5 left-1/2 -ml-[45px] w-[90px]" />
       <p className="mb-2.5 font-hand text-[28px] leading-none">{TOC_LABEL}</p>
@@ -98,7 +98,7 @@ export function PostToc({ headings }: { headings: Heading[] }) {
               <a
                 href={`#${h.id}`}
                 aria-current={active ? "location" : undefined}
-                className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 {active ? <Highlight color="yellow" className="px-1">{h.text}</Highlight> : h.text}
               </a>
@@ -115,8 +115,8 @@ export function PostToc({ headings }: { headings: Heading[] }) {
 export function PostTocMobile({ headings }: { headings: Heading[] }) {
   if (headings.length < 2) return null;
   return (
-    <details className="group rounded-[6px] border-2 border-ink bg-sheet px-4 min-[980px]:hidden">
-      <summary className="flex min-h-11 cursor-pointer items-center justify-between font-hand text-[26px] leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+    <details className="group rounded-[6px] border-2 border-line bg-sheet px-4 min-[980px]:hidden">
+      <summary className="flex min-h-11 cursor-pointer items-center justify-between font-hand text-[26px] leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
         {TOC_LABEL}
         <span aria-hidden className="font-mono text-sm group-open:rotate-180">
           v

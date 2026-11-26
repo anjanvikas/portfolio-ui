@@ -173,7 +173,7 @@ export function buildComponents(density: Density): Components {
       // Unsafe or empty target: keep the words, drop the link.
       if (!safe) return <>{children}</>;
       const cls =
-        "underline decoration-pen-blue decoration-wavy underline-offset-[5px] hover:text-pen-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+        "underline decoration-pen-blue decoration-wavy underline-offset-[5px] hover:text-pen-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
       if (isExternal(safe)) {
         return (
           <a href={safe} target="_blank" rel="noopener noreferrer" className={cls}>
@@ -199,7 +199,7 @@ export function buildComponents(density: Density): Components {
       className ? (
         <code className={className}>{children}</code>
       ) : (
-        <code className="rounded-[3px] border-[1.5px] border-ink bg-paper px-1 font-mono text-[0.85em] leading-[0] text-ink">
+        <code className="rounded-[3px] border-[1.5px] border-line bg-paper px-1 font-mono text-[0.85em] leading-[0] text-ink">
           {children}
         </code>
       ),
@@ -236,7 +236,7 @@ export function buildComponents(density: Density): Components {
         ) : null;
       }
       const imgClassName =
-        "block h-auto max-h-[640px] w-full rounded-[4px] border-[1.5px] border-ink bg-sheet object-contain";
+        "block h-auto max-h-[640px] w-full rounded-[4px] border-[1.5px] border-line bg-polaroid p-(--plate-pad) object-contain";
       return (
         <figure className={cn("mx-0 mb-(--rule)", reading ? "mt-(--md-top)" : "mt-6")}>
           {isOptimizableImageSrc(url) ? (
@@ -273,7 +273,7 @@ export function buildComponents(density: Density): Components {
     table: ({ children }) => (
       <div
         className={cn(
-          "w-full overflow-x-auto rounded-[6px] border-[1.5px] border-ink bg-sheet",
+          "w-full overflow-x-auto rounded-[6px] border-[1.5px] border-line bg-sheet",
           text.block,
         )}
       >
@@ -282,7 +282,7 @@ export function buildComponents(density: Density): Components {
         </table>
       </div>
     ),
-    thead: ({ children }) => <thead className="bg-highlight-sky">{children}</thead>,
+    thead: ({ children }) => <thead className="bg-table-head">{children}</thead>,
     tbody: ({ children }) => <tbody>{children}</tbody>,
     tr: ({ children }) => <tr className="border-b border-rule-blue last:border-b-0">{children}</tr>,
     th: ({ children, style }) => (

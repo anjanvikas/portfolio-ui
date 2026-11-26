@@ -269,7 +269,7 @@ export default function AdminExperiencePage() {
                     still
                     size="sm"
                     variant="secondary"
-                    className="border border-ink"
+                    className="border border-line"
                     aria-label={`Edit ${item.role} at ${item.company}`}
                     onClick={() => setEditing(item)}
                   >

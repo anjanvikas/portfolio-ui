@@ -9,10 +9,10 @@ import { LIFT_CLASSES, LIFT_FOCUS_CLASSES } from "./parts/motion";
 import { PushPin, type PinColor } from "./parts/push-pin";
 
 const TINT = {
-  sky: "bg-sticky-sky",
-  yellow: "bg-sticky",
-  pink: "bg-sticky-pink",
-  mint: "bg-sticky-mint",
+  sky: "bg-sticky-sky on-color",
+  yellow: "bg-sticky on-color",
+  pink: "bg-sticky-pink on-color",
+  mint: "bg-sticky-mint on-color",
 } as const;
 
 /** Project card pinned to the cork board. Shared by the home teaser and /projects. */
@@ -39,28 +39,31 @@ export function PinnedProjectCard({
         href={`/projects/${project.slug}`}
         style={withTilt(tilt)}
         className={cn(
-          "relative block rotate-(--tilt) border-[1.5px] border-ink bg-sheet p-3.5 pb-5 text-ink shadow-note",
+          "relative block rotate-(--tilt) border-[1.5px] border-line bg-sheet p-3.5 pb-5 text-ink shadow-note",
           LIFT_CLASSES,
           LIFT_FOCUS_CLASSES,
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
         )}
       >
         <PushPin color={pin} className="absolute -top-3 left-1/2 -translate-x-1/2" />
         <div
           className={cn(
-            "relative flex h-[180px] items-center justify-center overflow-hidden border-[1.5px] border-ink",
+            "relative flex h-[180px] items-center justify-center overflow-hidden border-[1.5px] border-line",
             TINT[tint],
           )}
         >
           {isRealAssetUrl(project.cover_url) ? (
-            <Image
-              src={project.cover_url}
-              alt=""
-              fill
-              priority={priority}
-              sizes="(min-width: 768px) 360px, 100vw"
-              className="object-cover"
-            />
+            <>
+              <Image
+                src={project.cover_url}
+                alt=""
+                fill
+                priority={priority}
+                sizes="(min-width: 768px) 360px, 100vw"
+                className="object-cover"
+              />
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-code-edge" />
+            </>
           ) : (
             <span aria-hidden="true" className="font-display text-6xl font-extrabold text-ink/50">
               {project.title.charAt(0).toUpperCase()}
@@ -79,7 +82,7 @@ export function PinnedProjectCard({
         {tags.length > 0 && (
           <span className="mt-3 flex flex-wrap gap-1.5 font-mono text-xs">
             {tags.slice(0, 3).map((tag) => (
-              <span key={tag} className="rounded-full border-[1.5px] border-ink px-[9px] py-[3px]">
+              <span key={tag} className="rounded-full border-[1.5px] border-line px-[9px] py-[3px]">
                 {tag}
               </span>
             ))}

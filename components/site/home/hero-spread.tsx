@@ -32,14 +32,14 @@ export function HeroSpread({
       id="top"
       className="mx-auto w-full max-w-[1200px] px-6 pt-8 pb-6 md:pt-14 md:pb-10"
     >
-      <div className="flex flex-col overflow-hidden rounded-[18px] border-2 border-ink bg-sheet shadow-paper md:flex-row">
+      <div className="flex flex-col overflow-hidden rounded-[18px] border-2 border-line bg-sheet shadow-paper md:flex-row">
         {/* left page: ruled */}
         <HeadlineScope
           count={HEADLINE_WORDS.length}
           className="paper-ruled paper-margin relative flex min-w-0 flex-col items-start [--paper-margin-x:24px] [--rule:40px] pt-8 pr-4 pb-9 pl-11 md:flex-[999_1_520px] md:[--paper-margin-x:64px] md:pt-12 md:pr-12 md:pb-14 md:pl-[88px]"
         >
           {home.open_to_roles && (
-            <p className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-dashed border-ink bg-sheet px-3.5 py-1.5 text-base font-medium text-ink">
+            <p className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-dashed border-line bg-sheet px-3.5 py-1.5 text-base font-medium text-ink">
               <span aria-hidden="true" className="size-[9px] rounded-full bg-pin-green" />
               {home.open_to_roles_label}
             </p>

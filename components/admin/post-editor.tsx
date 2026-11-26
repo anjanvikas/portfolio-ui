@@ -538,7 +538,7 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
             placeholder="# Write your post in markdown…"
             spellCheck
             {...invalid("body", "post-body")}
-            className="min-h-[60vh] flex-1 resize-none rounded-b-card border-0 bg-sheet px-5 py-4 font-mono text-sm leading-relaxed text-ink caret-ink transition-colors placeholder:text-pencil focus-visible:bg-highlight-yellow/10"
+            className="min-h-[60vh] flex-1 resize-none rounded-b-card border-0 bg-sheet px-5 py-4 font-mono text-sm leading-relaxed text-ink caret-ink transition-colors placeholder:text-pencil focus-visible:bg-glow-yellow/10"
           />
           {err("body") && (
             <p id="post-body-error" className="px-5 pb-3 font-mono text-xs text-pen-red">

@@ -40,7 +40,7 @@ export default function AdminLoginPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-paper p-6">
-      <div className="w-full max-w-sm rounded-xl bg-cover p-6 text-cover-ink shadow-lift sm:p-8">
+      <div className="w-full max-w-sm rounded-xl border border-cover-edge bg-cover p-6 text-cover-ink shadow-lift sm:p-8">
         <form
           onSubmit={onSubmit}
           className="space-y-6 rounded-md bg-sheet p-6 text-ink"
@@ -59,7 +59,7 @@ export default function AdminLoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? "passphrase-error" : undefined}
-              className="mt-1 w-full border-0 border-b border-ink bg-transparent px-1 py-2 text-ink transition-colors focus-visible:bg-highlight-yellow/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="mt-1 w-full rounded-md border border-line-strong bg-transparent px-3 py-2 text-ink transition-colors focus-visible:bg-glow-yellow/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             />
           </div>
           {error ? (

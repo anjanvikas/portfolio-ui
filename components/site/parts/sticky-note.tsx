@@ -6,10 +6,10 @@ import { PushPin, type PinColor } from "./push-pin";
 import { Tape, type TapeColor } from "./tape";
 
 const COLOR = {
-  yellow: "bg-sticky",
-  sky: "bg-sticky-sky",
-  mint: "bg-sticky-mint",
-  pink: "bg-sticky-pink",
+  yellow: "bg-sticky on-color",
+  sky: "bg-sticky-sky on-color",
+  mint: "bg-sticky-mint on-color",
+  pink: "bg-sticky-pink on-color",
 } as const;
 
 const TORN =
@@ -46,7 +46,7 @@ export function StickyNote(props: StickyNoteProps) {
     <As
       style={withTilt(tilt, style)}
       className={cn(
-        "relative rotate-(--tilt) p-[18px] text-ink",
+        "on-color relative rotate-(--tilt) p-[18px] text-ink",
         // when torn, only the bg colour lives on a clipped inner layer, so the
         // fastener overhangs and the shadow is kept on the root
         "shadow-note",

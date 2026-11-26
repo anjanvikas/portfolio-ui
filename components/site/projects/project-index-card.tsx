@@ -57,7 +57,7 @@ export function ProjectIndexCard({
           {tags.map((tag) => (
             <li
               key={tag}
-              className="my-1 flex h-[calc(var(--rule)-8px)] items-center rounded-full border-[1.5px] border-ink px-2.5"
+              className="my-1 flex h-[calc(var(--rule)-8px)] items-center rounded-full border-[1.5px] border-line px-2.5"
             >
               {tag}
             </li>

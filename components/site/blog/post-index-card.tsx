@@ -61,7 +61,7 @@ export function PostIndexCard({
           {tags.map((tag) => (
             <li
               key={tag}
-              className="my-1 flex h-6 items-center rounded-full border-[1.5px] border-ink bg-sheet px-2.5"
+              className="my-1 flex h-6 items-center rounded-full border-[1.5px] border-line bg-sheet px-2.5"
             >
               {tag}
             </li>

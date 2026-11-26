@@ -40,97 +40,141 @@
       "fg": "pencil",
       "bg": "sticky",
       "alpha": 1,
-      "where": "markdown callout label (plain/important)"
+      "where": "markdown callout label (plain/important)",
+      "scheme": "light"
     },
     {
       "fg": "pencil",
       "bg": "sticky-sky",
       "alpha": 1,
-      "where": "markdown callout label (note)"
+      "where": "markdown callout label (note)",
+      "scheme": "light"
     },
     {
       "fg": "pencil",
       "bg": "sticky-mint",
       "alpha": 1,
-      "where": "markdown callout label (tip)"
+      "where": "markdown callout label (tip)",
+      "scheme": "light"
     },
     {
       "fg": "pencil",
       "bg": "sticky-pink",
       "alpha": 1,
-      "where": "markdown callout label (warning), series-shelf.tsx"
+      "where": "markdown callout label (warning), series-shelf.tsx",
+      "scheme": "light"
     },
     {
       "fg": "ink",
       "bg": "sticky",
       "alpha": 1,
-      "where": "sticky-note.tsx, looking-for.tsx"
+      "where": "sticky-note.tsx, looking-for.tsx",
+      "scheme": "light"
     },
     {
       "fg": "ink",
       "bg": "sticky-sky",
       "alpha": 1,
-      "where": "sticky-note.tsx"
+      "where": "sticky-note.tsx",
+      "scheme": "light"
     },
     {
       "fg": "ink",
       "bg": "sticky-mint",
       "alpha": 1,
-      "where": "sticky-note.tsx"
+      "where": "sticky-note.tsx",
+      "scheme": "light"
     },
     {
       "fg": "ink",
       "bg": "sticky-pink",
       "alpha": 1,
-      "where": "sticky-note.tsx, series-card.tsx"
+      "where": "sticky-note.tsx, series-card.tsx",
+      "scheme": "light"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "sticky",
+      "alpha": 0.8,
+      "where": "components/site/home/beliefs.tsx body (text-ink/80) (on-color)",
+      "scheme": "dark"
     },
     {
       "fg": "ink",
       "bg": "sticky",
       "alpha": 0.8,
-      "where": "components/site/home/beliefs.tsx body (text-ink/80)"
+      "where": "components/site/home/beliefs.tsx body (text-ink/80)",
+      "scheme": "light"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "sticky-sky",
+      "alpha": 0.8,
+      "where": "components/site/home/beliefs.tsx body (text-ink/80) (on-color)",
+      "scheme": "dark"
     },
     {
       "fg": "ink",
       "bg": "sticky-sky",
       "alpha": 0.8,
-      "where": "components/site/home/beliefs.tsx body (text-ink/80)"
+      "where": "components/site/home/beliefs.tsx body (text-ink/80)",
+      "scheme": "light"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "sticky-pink",
+      "alpha": 0.8,
+      "where": "components/site/home/beliefs.tsx body (text-ink/80) (on-color)",
+      "scheme": "dark"
     },
     {
       "fg": "ink",
       "bg": "sticky-pink",
       "alpha": 0.8,
-      "where": "components/site/home/beliefs.tsx body (text-ink/80)"
+      "where": "components/site/home/beliefs.tsx body (text-ink/80)",
+      "scheme": "light"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "sticky-mint",
+      "alpha": 0.8,
+      "where": "components/site/home/beliefs.tsx body (text-ink/80) (on-color)",
+      "scheme": "dark"
     },
     {
       "fg": "ink",
       "bg": "sticky-mint",
       "alpha": 0.8,
-      "where": "components/site/home/beliefs.tsx body (text-ink/80)"
+      "where": "components/site/home/beliefs.tsx body (text-ink/80)",
+      "scheme": "light"
     },
     {
       "fg": "ink",
       "bg": "highlight-yellow",
       "alpha": 1,
-      "where": "highlight.tsx, pill-button, stamp, cycling word"
+      "where": "highlight.tsx, pill-button, stamp, cycling word",
+      "scheme": "light"
     },
     {
       "fg": "ink",
       "bg": "highlight-sky",
       "alpha": 1,
-      "where": "markdown table head, nav tab, sticker"
+      "where": "markdown table head, nav tab, sticker",
+      "scheme": "light"
     },
     {
       "fg": "ink",
       "bg": "highlight-pink",
       "alpha": 1,
-      "where": "nav tab, sticker"
+      "where": "nav tab, sticker",
+      "scheme": "light"
     },
     {
       "fg": "ink",
       "bg": "highlight-mint",
       "alpha": 1,
-      "where": "nav tab, sticker, experience-timeline.tsx"
+      "where": "nav tab, sticker, experience-timeline.tsx",
+      "scheme": "light"
     },
     {
       "fg": "ink",
@@ -163,52 +207,52 @@
       "where": "markdown link hover"
     },
     {
-      "fg": "pen-blue",
+      "fg": "pen-blue-on-color",
       "bg": "sticky",
       "alpha": 1,
-      "where": "markdown link hover inside callouts"
+      "where": "markdown link hover inside callouts (inside on-color callout)"
     },
     {
-      "fg": "pen-blue",
+      "fg": "pen-blue-on-color",
       "bg": "sticky-sky",
       "alpha": 1,
-      "where": "markdown link hover inside callouts"
+      "where": "markdown link hover inside callouts (inside on-color callout)"
     },
     {
-      "fg": "pen-blue",
+      "fg": "pen-blue-on-color",
       "bg": "sticky-mint",
       "alpha": 1,
-      "where": "markdown link hover inside callouts"
+      "where": "markdown link hover inside callouts (inside on-color callout)"
     },
     {
-      "fg": "pen-blue",
+      "fg": "pen-blue-on-color",
       "bg": "sticky-pink",
       "alpha": 1,
-      "where": "markdown link hover inside callouts"
+      "where": "markdown link hover inside callouts (inside on-color callout)"
     },
     {
-      "fg": "pen-red",
+      "fg": "pen-red-on-color",
       "bg": "sticky",
       "alpha": 1,
-      "where": "markdown links inside callouts"
+      "where": "markdown links inside callouts (inside on-color callout)"
     },
     {
-      "fg": "pen-red",
+      "fg": "pen-red-on-color",
       "bg": "sticky-sky",
       "alpha": 1,
-      "where": "markdown links inside callouts"
+      "where": "markdown links inside callouts (inside on-color callout)"
     },
     {
-      "fg": "pen-red",
+      "fg": "pen-red-on-color",
       "bg": "sticky-mint",
       "alpha": 1,
-      "where": "markdown links inside callouts"
+      "where": "markdown links inside callouts (inside on-color callout)"
     },
     {
-      "fg": "pen-red",
+      "fg": "pen-red-on-color",
       "bg": "sticky-pink",
       "alpha": 1,
-      "where": "markdown links inside callouts"
+      "where": "markdown links inside callouts (inside on-color callout)"
     },
     {
       "fg": "pin-green",
@@ -266,15 +310,253 @@
       "where": "site-footer.tsx, admin login cover"
     },
     {
+      "fg": "primary-foreground",
+      "bg": "primary",
+      "alpha": 1,
+      "where": "pill-button, say-hi, series-card, skip link (after batch B)"
+    },
+    {
       "fg": "sheet",
       "bg": "ink",
       "alpha": 1,
-      "where": "pill-button.tsx, say-hi.tsx, series-card.tsx, marketing layout skip link"
+      "where": "pill-button.tsx, say-hi.tsx (current ink fills)",
+      "scheme": "light"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "sticky",
+      "alpha": 1,
+      "where": "on-color text on a solid light-in-dark surface"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "sticky-sky",
+      "alpha": 1,
+      "where": "on-color text on a solid light-in-dark surface"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "sticky-mint",
+      "alpha": 1,
+      "where": "on-color text on a solid light-in-dark surface"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "sticky-pink",
+      "alpha": 1,
+      "where": "on-color text on a solid light-in-dark surface"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "highlight-yellow",
+      "alpha": 1,
+      "where": "on-color text on a solid light-in-dark surface"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "highlight-sky",
+      "alpha": 1,
+      "where": "on-color text on a solid light-in-dark surface"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "highlight-pink",
+      "alpha": 1,
+      "where": "on-color text on a solid light-in-dark surface"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "highlight-mint",
+      "alpha": 1,
+      "where": "on-color text on a solid light-in-dark surface"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "sticker-plain",
+      "alpha": 1,
+      "where": "on-color text on a solid light-in-dark surface"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "polaroid",
+      "alpha": 1,
+      "where": "on-color text on a solid light-in-dark surface"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "primary",
+      "alpha": 1,
+      "where": "on-color text on a solid light-in-dark surface",
+      "scheme": "dark"
+    },
+    {
+      "fg": "pencil-on-color",
+      "bg": "sticky",
+      "alpha": 1,
+      "where": "on-color secondary text"
+    },
+    {
+      "fg": "pencil-on-color",
+      "bg": "sticky-sky",
+      "alpha": 1,
+      "where": "on-color secondary text"
+    },
+    {
+      "fg": "pencil-on-color",
+      "bg": "sticky-mint",
+      "alpha": 1,
+      "where": "on-color secondary text"
+    },
+    {
+      "fg": "pencil-on-color",
+      "bg": "sticky-pink",
+      "alpha": 1,
+      "where": "on-color secondary text"
+    },
+    {
+      "fg": "pencil-on-color",
+      "bg": "highlight-yellow",
+      "alpha": 1,
+      "where": "on-color secondary text"
+    },
+    {
+      "fg": "pencil-on-color",
+      "bg": "highlight-sky",
+      "alpha": 1,
+      "where": "on-color secondary text"
+    },
+    {
+      "fg": "pencil-on-color",
+      "bg": "highlight-pink",
+      "alpha": 1,
+      "where": "on-color secondary text"
+    },
+    {
+      "fg": "pencil-on-color",
+      "bg": "highlight-mint",
+      "alpha": 1,
+      "where": "on-color secondary text"
+    },
+    {
+      "fg": "pencil-on-color",
+      "bg": "sticker-plain",
+      "alpha": 1,
+      "where": "on-color secondary text"
+    },
+    {
+      "fg": "pencil-on-color",
+      "bg": "polaroid",
+      "alpha": 1,
+      "where": "on-color secondary text"
+    },
+    {
+      "fg": "ink",
+      "bg": "glow-yellow",
+      "alpha": 1,
+      "where": "ink over glow-yellow on sheet (highlighter swipe, hover tint)",
+      "bgOver": "sheet"
+    },
+    {
+      "fg": "ink",
+      "bg": "glow-yellow",
+      "alpha": 1,
+      "where": "ink over glow-yellow on paper (highlighter swipe, hover tint)",
+      "bgOver": "paper"
+    },
+    {
+      "fg": "ink",
+      "bg": "glow-sky",
+      "alpha": 1,
+      "where": "ink over glow-sky on sheet (highlighter swipe, hover tint)",
+      "bgOver": "sheet"
+    },
+    {
+      "fg": "ink",
+      "bg": "glow-sky",
+      "alpha": 1,
+      "where": "ink over glow-sky on paper (highlighter swipe, hover tint)",
+      "bgOver": "paper"
+    },
+    {
+      "fg": "ink",
+      "bg": "glow-pink",
+      "alpha": 1,
+      "where": "ink over glow-pink on sheet (highlighter swipe, hover tint)",
+      "bgOver": "sheet"
+    },
+    {
+      "fg": "ink",
+      "bg": "glow-pink",
+      "alpha": 1,
+      "where": "ink over glow-pink on paper (highlighter swipe, hover tint)",
+      "bgOver": "paper"
+    },
+    {
+      "fg": "ink",
+      "bg": "glow-mint",
+      "alpha": 1,
+      "where": "ink over glow-mint on sheet (highlighter swipe, hover tint)",
+      "bgOver": "sheet"
+    },
+    {
+      "fg": "ink",
+      "bg": "glow-mint",
+      "alpha": 1,
+      "where": "ink over glow-mint on paper (highlighter swipe, hover tint)",
+      "bgOver": "paper"
+    },
+    {
+      "fg": "ink",
+      "bg": "tint-sky",
+      "alpha": 1,
+      "where": "looking-for scene panel"
+    },
+    {
+      "fg": "pencil",
+      "bg": "tint-sky",
+      "alpha": 1,
+      "where": "looking-for scene panel secondary"
+    },
+    {
+      "fg": "ink",
+      "bg": "tint-yellow",
+      "alpha": 1,
+      "where": "looking-for scene panel"
+    },
+    {
+      "fg": "pencil",
+      "bg": "tint-yellow",
+      "alpha": 1,
+      "where": "looking-for scene panel secondary"
+    },
+    {
+      "fg": "ink",
+      "bg": "tint-pink",
+      "alpha": 1,
+      "where": "looking-for scene panel"
+    },
+    {
+      "fg": "pencil",
+      "bg": "tint-pink",
+      "alpha": 1,
+      "where": "looking-for scene panel secondary"
+    },
+    {
+      "fg": "cover-ink",
+      "bg": "cover",
+      "alpha": 1,
+      "where": "footer, login cover"
+    },
+    {
+      "fg": "ink",
+      "bg": "table-head",
+      "alpha": 1,
+      "where": "markdown table header (markdown/components.tsx)"
     }
   ],
   "nonText": [
     {
-      "fg": "ink",
+      "fg": "focus-ring",
       "bg": "paper",
       "alpha": 1,
       "where": "focus outline, borders on desk"
@@ -296,13 +578,111 @@
       "fg": "pin-green",
       "bg": "sticky-pink",
       "alpha": 1,
-      "where": "looking-for.tsx check icon"
+      "where": "looking-for.tsx check icon",
+      "scheme": "light"
     },
     {
       "fg": "pen-red",
       "bg": "sheet",
       "alpha": 1,
       "where": "error accents"
+    },
+    {
+      "fg": "line-strong",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "form-field and checkbox boundary (1.4.11)"
+    },
+    {
+      "fg": "line-strong",
+      "bg": "paper",
+      "alpha": 1,
+      "where": "form-field boundary on desk"
+    },
+    {
+      "fg": "focus-ring",
+      "bg": "paper",
+      "alpha": 1,
+      "where": "focus ring on paper"
+    },
+    {
+      "fg": "focus-ring",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "focus ring on sheet"
+    },
+    {
+      "fg": "code-ink",
+      "bg": "cover",
+      "alpha": 1,
+      "where": "focus ring on cover (bg-cover uses code-ink ring)"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "sticky",
+      "alpha": 1,
+      "where": "focus ring inside on-color surface"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "sticky-sky",
+      "alpha": 1,
+      "where": "focus ring inside on-color surface"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "sticky-mint",
+      "alpha": 1,
+      "where": "focus ring inside on-color surface"
+    },
+    {
+      "fg": "ink-on-color",
+      "bg": "sticky-pink",
+      "alpha": 1,
+      "where": "focus ring inside on-color surface"
+    },
+    {
+      "fg": "pin-red",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "push-pin on sheet"
+    },
+    {
+      "fg": "pin-blue",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "push-pin on sheet"
+    },
+    {
+      "fg": "pin-green",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "push-pin on sheet"
+    },
+    {
+      "fg": "pin-red",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "push-pin on sheet"
+    },
+    {
+      "fg": "pin-blue",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "push-pin on sheet"
+    },
+    {
+      "fg": "pin-green",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "push-pin on sheet"
+    },
+    {
+      "fg": "pin-green",
+      "bg": "tint-pink",
+      "alpha": 1,
+      "where": "looking-for tick icon",
+      "scheme": "dark"
     }
   ],
   "info": []

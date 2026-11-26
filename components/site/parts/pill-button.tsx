@@ -25,7 +25,7 @@ type AsButton = Common & { href?: undefined } & Omit<
 export type PillButtonProps = AsLink | AsButton;
 
 const base =
-  "inline-flex items-center justify-center rounded-full text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+  "inline-flex items-center justify-center rounded-full text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 export function PillButton(props: PillButtonProps) {
   const {
@@ -38,15 +38,15 @@ export function PillButton(props: PillButtonProps) {
   } = props;
   const classes = cn(
     base,
-    still ? "transition-colors disabled:opacity-60" : PILL_HOP_CLASSES,
+    still ? "transition-colors disabled:cursor-not-allowed disabled:bg-transparent disabled:text-current disabled:shadow-none disabled:outline-2 disabled:-outline-offset-2 disabled:outline-dashed disabled:outline-current/40" : PILL_HOP_CLASSES,
     variant === "primary" &&
-      "bg-ink text-sheet font-bold shadow-pill px-[26px] py-[15px]",
+      "bg-primary text-primary-foreground font-bold shadow-pill px-[26px] py-[15px]",
     variant === "secondary" &&
-      "bg-sheet text-ink border-2 border-ink font-semibold px-[22px] py-[13px]",
+      "bg-sheet text-ink border-2 border-line font-semibold px-[22px] py-[13px]",
     variant === "highlight" &&
-      "bg-highlight-yellow text-ink font-bold px-[26px] py-[15px]",
+      "bg-highlight-yellow on-color font-bold px-[26px] py-[15px]",
     variant === "danger" &&
-      "bg-margin-red text-ink font-bold px-[22px] py-[13px]",
+      "bg-margin-red on-color font-bold px-[22px] py-[13px]",
     size === "sm" && "px-3.5 py-1.5 text-sm",
     size === "lg" && "text-lg",
     className,

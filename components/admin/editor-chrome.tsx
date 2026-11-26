@@ -136,7 +136,7 @@ export function TitleSlugRow({
         aria-invalid={titleError ? true : undefined}
         aria-describedby={titleError ? "editor-title-error" : undefined}
         className={cn(
-          "block w-full resize-none overflow-hidden rounded-md border border-transparent bg-transparent px-2 py-1 font-display text-3xl font-bold leading-tight text-ink transition-colors placeholder:text-pencil focus-visible:border-ink focus-visible:bg-highlight-yellow/25 md:text-4xl",
+          "block w-full resize-none overflow-hidden rounded-md border border-transparent bg-transparent px-2 py-1 font-display text-3xl font-bold leading-tight text-ink transition-colors placeholder:text-pencil focus-visible:border-line focus-visible:bg-glow-yellow/25 md:text-4xl",
           titleError && "border-pen-red",
         )}
       />
@@ -168,7 +168,7 @@ export function TitleSlugRow({
             <button
               type="button"
               onClick={() => onSlugEditing(true)}
-              className="rounded-sm text-left break-all text-ink underline decoration-dotted underline-offset-4 transition-colors hover:bg-highlight-yellow/40"
+              className="rounded-sm text-left break-all text-ink underline decoration-dotted underline-offset-4 transition-colors hover:bg-glow-yellow/40"
               title="Edit slug"
               aria-label={`Slug ${slug || "empty"}, edit`}
             >

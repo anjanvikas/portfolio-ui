@@ -36,7 +36,7 @@ export function ExperienceTimeline({ entries }: { entries: Experience[] }) {
             <p className="font-mono text-[13px] leading-(--rule) text-pencil">
               {dateRange(e.start_date, e.end_date)}
               {e.end_date === null ? (
-                <span className="ml-2 rounded-[4px] bg-highlight-mint px-2 py-0.5 text-ink">
+                <span className="ml-2 rounded-[4px] bg-highlight-mint on-color px-2 py-0.5 text-ink">
                   now
                 </span>
               ) : null}

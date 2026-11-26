@@ -51,7 +51,7 @@ export default async function ProjectDetailPage(
       <div className="mx-auto w-full max-w-[1200px] px-6 pt-8">
         <Link
           href="/projects"
-          className="font-display text-base text-pencil hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="font-display text-base text-pencil hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           &larr; {BACK_LABEL}
         </Link>
@@ -81,7 +81,7 @@ export default async function ProjectDetailPage(
           id="case-study"
           className="mx-auto w-full max-w-[1200px] scroll-mt-6 px-6 pt-12 pb-20"
         >
-          <div className="mx-auto max-w-[760px] rounded-[6px] border-[1.5px] border-ink bg-sheet px-6 py-10 shadow-paper md:px-12 md:py-14">
+          <div className="mx-auto max-w-[760px] rounded-[6px] border-[1.5px] border-line bg-sheet px-6 py-10 shadow-paper md:px-12 md:py-14">
             <Markdown density="compact" body={project.body_overview} />
             <Markdown density="compact" body={project.body_why_built} />
             <Markdown density="compact" body={project.body_learning} />

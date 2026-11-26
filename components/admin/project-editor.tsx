@@ -407,7 +407,7 @@ function BodySection({
         spellCheck
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={cn(fieldCls(error, { mono: true }), "resize-y leading-relaxed focus-visible:bg-highlight-yellow/10")}
+        className={cn(fieldCls(error, { mono: true }), "resize-y leading-relaxed focus-visible:bg-glow-yellow/10")}
       />
       {error && (
         <p id={`${id}-error`} className="mt-1 font-mono text-xs text-pen-red">

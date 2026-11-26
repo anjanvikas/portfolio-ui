@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
+import { useTheme } from "./theme-provider";
+
 function cssVar(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
@@ -15,6 +17,7 @@ export function Mermaid({ chart }: { chart: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const boxRef = useRef<HTMLDivElement>(null);
+  const { theme } = useTheme();
   const [error, setError] = useState(false);
   // Only fetch the (large) mermaid chunk once the diagram is near the viewport,
   // so it never competes with LCP/TBT on load (SCRUM-112 Lighthouse).
@@ -52,13 +55,14 @@ export function Mermaid({ chart }: { chart: string }) {
           themeVariables: {
             background: "transparent",
             primaryColor: cssVar("--sheet"),
-            primaryBorderColor: cssVar("--ink"),
+            primaryBorderColor: cssVar("--line"),
             primaryTextColor: cssVar("--ink"),
-            lineColor: cssVar("--ink"),
+            lineColor: cssVar("--line-strong"),
             fontFamily: "Outfit, system-ui, sans-serif",
           },
         });
-        const { svg } = await mermaid.render(`mermaid-${id}`, chart);
+        // Fresh id per theme so a re-render never collides with the prior SVG.
+        const { svg } = await mermaid.render(`mermaid-${id}-${theme}`, chart);
         if (!cancelled && ref.current) {
           ref.current.innerHTML = svg;
         }
@@ -69,12 +73,12 @@ export function Mermaid({ chart }: { chart: string }) {
     return () => {
       cancelled = true;
     };
-  }, [chart, id, near]);
+  }, [chart, id, near, theme]);
 
   if (error) {
     // Fall back to the raw source rather than an empty box.
     return (
-      <pre className="mt-(--md-top) mb-(--rule) overflow-x-auto rounded-[6px] border-[1.5px] border-ink bg-sheet p-4 font-mono text-sm text-ink">
+      <pre className="mt-(--md-top) mb-(--rule) overflow-x-auto rounded-[6px] border-[1.5px] border-line bg-sheet p-4 font-mono text-sm text-ink">
         {chart}
       </pre>
     );
@@ -83,7 +87,7 @@ export function Mermaid({ chart }: { chart: string }) {
   return (
     <div
       ref={boxRef}
-      className="paper-graph mt-(--md-top) mb-(--rule) min-h-[180px] rounded-[6px] border-[1.5px] border-ink p-4 md:p-5"
+      className="paper-graph mt-(--md-top) mb-(--rule) min-h-[180px] rounded-[6px] border-[1.5px] border-line p-4 md:p-5"
     >
       <div
         ref={ref}

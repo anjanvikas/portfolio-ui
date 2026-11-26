@@ -25,10 +25,10 @@ export function SeriesShelf({ posts }: { posts: PostCard[] }) {
               href={`/blog/${g.firstSlug}`}
               style={withTilt(TILTS[i % TILTS.length])}
               className={cn(
-                "block rotate-(--tilt) rounded-[6px] border-2 border-ink bg-sticky-pink px-5 py-4 text-ink shadow-paper",
+                "block rotate-(--tilt) rounded-[6px] border-2 border-line bg-sticky-pink on-color px-5 py-4 text-ink shadow-paper",
                 LIFT_CLASSES,
                 LIFT_FOCUS_CLASSES,
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
               )}
             >
               <span className="block font-display text-xl leading-tight font-bold">{g.name}</span>

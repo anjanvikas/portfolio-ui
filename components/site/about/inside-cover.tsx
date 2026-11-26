@@ -36,7 +36,7 @@ export function InsideCover({
   const hasDiary = experience.length > 0;
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-[18px] border-2 border-ink bg-sheet shadow-paper md:flex-row">
+    <div className="flex flex-col overflow-hidden rounded-[18px] border-2 border-line bg-sheet shadow-paper md:flex-row">
       {/* left page: plain sheet */}
       <div className="relative min-w-0 px-5 pt-8 pb-10 md:flex-1 md:px-12 md:pt-12 md:pb-14">
         <p className="font-mono text-[13px] tracking-[0.08em] text-pencil uppercase">
@@ -48,7 +48,7 @@ export function InsideCover({
         </h1>
 
         {hasReturn && (
-          <div className="mt-[22px] inline-block max-w-full rounded-md border-[1.5px] border-dashed border-ink bg-sheet px-[18px] py-3">
+          <div className="mt-[22px] inline-block max-w-full rounded-md border-[1.5px] border-dashed border-line bg-sheet px-[18px] py-3">
             <p className="font-hand text-[26px] leading-[1.1] text-ink">
               {RETURN_TO_LABEL}
             </p>

@@ -52,10 +52,10 @@ export function matchesTab(project: Tagged, key: string): boolean {
 
 /** Tab tints cycle yellow (All), sky, pink, mint. Tokens only. */
 export const TAB_TINTS = [
-  "bg-highlight-yellow",
-  "bg-highlight-sky",
-  "bg-highlight-pink",
-  "bg-highlight-mint",
+  "bg-highlight-yellow on-color",
+  "bg-highlight-sky on-color",
+  "bg-highlight-pink on-color",
+  "bg-highlight-mint on-color",
 ] as const;
 
 type Slot = { tilt: number; pin: PinColor; tint: SlotTint; offset: boolean };

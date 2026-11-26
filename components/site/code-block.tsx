@@ -19,7 +19,7 @@ export function CodeBlock({
   children: ReactNode;
 }) {
   return (
-    <figure className="relative mx-0 mt-(--md-top) mb-(--rule) rounded-[4px] bg-code px-[26px] pt-7 pb-[22px] text-code-ink">
+    <figure className="relative mx-0 mt-(--md-top) mb-(--rule) rounded-[4px] border-[1.5px] border-code-edge bg-code px-[26px] pt-7 pb-[22px] text-code-ink">
       <Tape color="sky" tilt={-3} className="absolute -top-3.5 left-10" />
       <Tape color="pink" tilt={3} className="absolute -top-3 right-12" />
       <pre className="overflow-x-auto font-mono text-[15px] leading-[26px]">{children}</pre>

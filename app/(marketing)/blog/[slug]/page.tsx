@@ -83,7 +83,7 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
     <div id="top" className="mx-auto w-full max-w-[1200px] px-4 pt-5 pb-24 sm:px-6 md:pt-12">
       <Link
         href="/blog"
-        className="font-mono text-[13px] text-pencil hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="font-mono text-[13px] text-pencil hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         &larr; {BACK_LABEL}
       </Link>
@@ -97,7 +97,7 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
           <PostSheet>
             <p className="flex flex-wrap items-center gap-2.5 font-mono text-[13px] text-pencil">
               {post.series && (
-                <span className="rounded-full border-[1.5px] border-ink bg-highlight-pink px-2.5 py-0.5 text-ink md:py-1">
+                <span className="rounded-full border-[1.5px] border-line bg-highlight-pink on-color px-2.5 py-0.5 text-ink md:py-1">
                   {post.series_part_count > 0
                     ? `Series · part ${post.series.order} of ${post.series_part_count}`
                     : `Series · part ${post.series.order}`}
@@ -125,7 +125,7 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
                 {tags.map((tag) => (
                   <li
                     key={tag}
-                    className="rounded-full border-[1.5px] border-ink bg-sheet px-2.5 py-0.5 font-mono text-xs"
+                    className="rounded-full border-[1.5px] border-line bg-sheet px-2.5 py-0.5 font-mono text-xs"
                   >
                     {tag}
                   </li>

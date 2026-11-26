@@ -127,7 +127,7 @@ export function StatusBadge({ status }: { status: "draft" | "published" }) {
       className={cn(
         badgeCls,
         status === "published"
-          ? "bg-highlight-mint text-ink"
+          ? "bg-highlight-mint on-color"
           : "border border-pencil bg-transparent text-pencil",
       )}
     >
@@ -137,7 +137,7 @@ export function StatusBadge({ status }: { status: "draft" | "published" }) {
 }
 
 export function FeaturedBadge() {
-  return <span className={cn(badgeCls, "bg-highlight-yellow text-ink")}>Featured</span>;
+  return <span className={cn(badgeCls, "bg-highlight-yellow on-color")}>Featured</span>;
 }
 
 /* ---- States ---- */
@@ -155,7 +155,7 @@ export function ErrorNote({ children }: { children: ReactNode }) {
   return (
     <p
       role="alert"
-      className="mb-6 rounded-md border-l-4 border-margin-red bg-sticky-pink px-4 py-3 text-sm text-ink"
+      className="mb-6 rounded-md border-l-4 border-margin-red bg-sticky-pink on-color px-4 py-3 text-sm text-ink"
     >
       {children}
     </p>
@@ -171,4 +171,4 @@ export function LoadingLine() {
 }
 
 export const ledgerLinkCls =
-  "font-display font-semibold text-ink decoration-highlight-yellow decoration-2 underline-offset-4 transition-colors hover:bg-highlight-yellow/40 hover:underline focus-visible:underline";
+  "font-display font-semibold text-ink decoration-highlight-yellow decoration-2 underline-offset-4 transition-colors hover:bg-glow-yellow/40 hover:underline focus-visible:underline";

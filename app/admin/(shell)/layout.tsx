@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { LogOut, PanelLeft, PanelLeftClose } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { LampSwitch } from "@/components/site/lamp-switch";
 import { ADMIN_NAV, isAdminActive } from "./admin-nav";
 
 // The admin shell wraps every authenticated admin page (the login page lives
@@ -105,7 +106,7 @@ export default function AdminShellLayout({ children }: { children: ReactNode }) 
                     "flex items-center gap-3 py-2 pl-2.5 pr-2 text-ink transition-colors",
                     // Divider tab: flat edges, runs to the page edge and joins it.
                     active
-                      ? "relative -mr-px border-y border-l border-ink/30 bg-highlight-yellow font-semibold"
+                      ? "relative -mr-px border-y border-l border-ink/30 bg-highlight-yellow on-color font-semibold"
                       : "border-y border-l border-transparent hover:bg-paper",
                   )}
                 >
@@ -115,6 +116,22 @@ export default function AdminShellLayout({ children }: { children: ReactNode }) 
               );
             })}
           </nav>
+
+          {/* Lamp: labelled on the expanded sidebar (md+), icon-only on the rail.
+              It sits here, not beside Sign out, because the labelled pill does
+              not fit the 240px header next to the brand and Sign out. */}
+          <div
+            className={cn(
+              "flex border-t border-rule-blue py-2",
+              // 44px button centred on the 48px rail; left-aligned with padding when expanded
+              collapsed ? "justify-center" : "justify-center md:justify-start md:pl-3",
+            )}
+          >
+            <LampSwitch className={collapsed ? "" : "md:hidden"} />
+            {!collapsed && (
+              <LampSwitch variant="labelled" className="hidden md:inline-flex" />
+            )}
+          </div>
 
           {/* Collapse toggle: desktop only (mobile is always icon-only) */}
           <div className="hidden border-t border-rule-blue py-2 pl-3 md:block">

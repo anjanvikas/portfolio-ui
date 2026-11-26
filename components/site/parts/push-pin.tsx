@@ -2,9 +2,9 @@ import { cn } from "@/lib/utils";
 
 const COLOR = {
   red: "bg-pin-red",
-  blue: "bg-pen-blue",
+  blue: "bg-pin-blue",
   green: "bg-pin-green",
-  yellow: "bg-highlight-yellow",
+  yellow: "bg-tape-yellow",
 } as const;
 const SIZE = { sm: "size-5", md: "size-6" } as const;
 
@@ -23,7 +23,7 @@ export function PushPin({
     <span
       aria-hidden="true"
       className={cn(
-        "inline-block rounded-full border-2 border-ink shadow-pin",
+        "inline-block rounded-full border-2 border-line shadow-pin",
         COLOR[color],
         SIZE[size],
         className,

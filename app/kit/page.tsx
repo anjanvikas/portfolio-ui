@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { LampSwitch } from "@/components/site/lamp-switch";
 import { PillButton } from "@/components/site/parts/pill-button";
 import { Highlight, HighlightHeading } from "@/components/site/parts/highlight";
 import { StickyNote } from "@/components/site/parts/sticky-note";
@@ -55,7 +56,10 @@ export default function KitPage() {
 
   return (
     <main className="min-h-screen paper-dots p-8 md:p-16">
-      <p className="font-hand text-[26px] text-pencil">the parts box</p>
+      <div className="flex items-start justify-between gap-4">
+        <p className="font-hand text-[26px] text-pencil">the parts box</p>
+        <LampSwitch variant="labelled" />
+      </div>
       <h1 className="font-display text-5xl font-extrabold text-ink">
         Notebook parts
       </h1>
@@ -270,7 +274,7 @@ export default function KitPage() {
       </Section>
 
       <Section id="context" title="In context">
-        <div className="paper-graph relative h-[460px] w-full max-w-xl border-[1.5px] border-ink">
+        <div className="paper-graph relative h-[460px] w-full max-w-xl border-[1.5px] border-line">
           <Polaroid
             alt="Photo placeholder"
             caption="that's me, mid-deploy"

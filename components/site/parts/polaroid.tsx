@@ -41,7 +41,7 @@ export function Polaroid({
     <figure
       style={{ ...withTilt(tilt), width }}
       className={cn(
-        "relative max-w-full rotate-(--tilt) bg-sheet border-[1.5px] border-ink p-3.5 pb-14 shadow-note",
+        "relative max-w-full rotate-(--tilt) bg-polaroid border-[1.5px] border-line p-3.5 pb-14 shadow-note",
         lift && LIFT_CLASSES,
         className,
       )}
@@ -77,7 +77,7 @@ export function Polaroid({
         )}
       </div>
       {caption && (
-        <figcaption className="absolute inset-x-0 bottom-3 text-center font-hand text-[26px] leading-none text-ink">
+        <figcaption className="on-color absolute inset-x-0 bottom-3 text-center font-hand text-[26px] leading-none text-ink">
           {caption}
         </figcaption>
       )}
