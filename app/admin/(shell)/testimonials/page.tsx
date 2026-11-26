@@ -4,6 +4,18 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff, Plus } from "lucide-react";
 
+import { ConfirmDelete } from "@/components/admin/confirm-delete";
+import { Field, fieldCls } from "@/components/admin/field";
+import {
+  AdminPage,
+  EmptyState,
+  ErrorNote,
+  Ledger,
+  LedgerCell,
+  LedgerRow,
+  LoadingLine,
+} from "@/components/admin/workbench";
+import { PillButton } from "@/components/site/parts/pill-button";
 import {
   ApiError,
   UNAUTHORIZED,
@@ -25,7 +37,7 @@ export default function AdminTestimonialsPage() {
   const [items, setItems] = useState<AdminTestimonial[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<EditState>(null);
-  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
   function onUnauthorized(err: unknown): boolean {
@@ -67,13 +79,15 @@ export default function AdminTestimonialsPage() {
   }
 
   async function onDelete(id: string) {
+    setDeletingId(id);
     try {
       await deleteTestimonial(id);
-      setConfirmId(null);
       setItems((prev) => prev?.filter((x) => x.id !== id) ?? null);
     } catch (err) {
       if (onUnauthorized(err)) return;
       setError(err instanceof Error ? err.message : "Delete failed");
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -87,30 +101,19 @@ export default function AdminTestimonialsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-8 md:px-8 md:py-10">
-      <header className="mb-8 flex items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-brut">Content</p>
-          <h1 className="font-display text-3xl font-bold uppercase tracking-tight md:text-4xl">Testimonials</h1>
-          <p className="mt-1 font-mono text-xs text-muted-brut">
-            Hidden testimonials stay off the public site.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setEditing("new")}
-          className="inline-flex items-center gap-2 border-2 border-ink bg-accent px-4 py-2.5 font-display text-sm font-bold uppercase tracking-wide shadow-brut transition-transform hover:-translate-y-0.5"
-        >
-          <Plus className="h-4 w-4" strokeWidth={2.5} />
+    <AdminPage
+      eyebrow="Content"
+      title="Testimonials"
+      actions={
+        <PillButton still size="sm" onClick={() => setEditing("new")}>
+          <Plus className="mr-1.5 h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
           New
-        </button>
-      </header>
+        </PillButton>
+      }
+    >
+      <p className="-mt-4 mb-6 text-sm text-pencil">Hidden testimonials stay off the public site.</p>
 
-      {error && (
-        <p role="alert" className="mb-6 border-2 border-accent-2 bg-accent-2/10 px-4 py-3 font-mono text-sm">
-          {error}
-        </p>
-      )}
+      {error && <ErrorNote>{error}</ErrorNote>}
 
       {editing !== null && (
         <TestimonialForm
@@ -123,90 +126,69 @@ export default function AdminTestimonialsPage() {
       )}
 
       {items === null && !error ? (
-        <p className="font-mono text-sm text-muted-brut">Loading…</p>
+        <LoadingLine />
       ) : items && items.length === 0 ? (
-        <div className="border-2 border-dashed border-ink bg-paper-2 px-6 py-12 text-center">
-          <p className="font-display text-lg font-bold">No testimonials yet</p>
-          <p className="mt-1 font-mono text-sm text-muted-brut">Add your first quote to get started.</p>
-        </div>
+        <EmptyState title="Nothing here yet">Add your first quote to get started.</EmptyState>
       ) : (
-        <ul className="space-y-3">
+        <Ledger
+          caption="Testimonials"
+          columns={[
+            { label: "Quote" },
+            { label: "Author" },
+            { label: "Actions", align: "right", srOnly: true },
+          ]}
+        >
           {items?.map((item) => (
-            <li
-              key={item.id}
-              className={cn(
-                "border-2 border-ink bg-paper shadow-brut",
-                !item.visible && "opacity-60",
-              )}
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
-                <div className="max-w-xl">
-                  <p className="font-body text-sm leading-snug">“{item.quote}”</p>
-                  <p className="mt-1 font-display text-xs font-bold uppercase tracking-wide">
-                    {item.author_name}
-                    <span className="text-muted-brut">
-                      {item.author_role ? ` · ${item.author_role}` : ""}
-                      {item.author_company ? `, ${item.author_company}` : ""}
-                    </span>
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
+            <LedgerRow key={item.id} className="align-top">
+              <LedgerCell className="max-w-md">
+                <p className="text-sm leading-snug">“{item.quote}”</p>
+              </LedgerCell>
+              <LedgerCell>
+                <p className="font-display text-sm font-semibold">{item.author_name}</p>
+                <p className="text-xs text-pencil">
+                  {[item.author_role, item.author_company].filter(Boolean).join(", ")}
+                </p>
+              </LedgerCell>
+              <LedgerCell align="right" className="whitespace-nowrap max-lg:whitespace-normal">
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <PillButton
+                    still
+                    size="sm"
+                    variant={item.visible ? "highlight" : "secondary"}
+                    className={cn(!item.visible && "border border-ink/30")}
+                    aria-label={`${item.visible ? "Visible" : "Hidden"}, testimonial from ${item.author_name}. Activate to ${item.visible ? "hide" : "show"}`}
                     onClick={() => onToggle(item)}
                     disabled={togglingId === item.id}
-                    title={item.visible ? "Visible — click to hide" : "Hidden — click to show"}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 border-2 border-ink px-2.5 py-1 font-display text-xs font-bold uppercase tracking-wide",
-                      item.visible ? "bg-accent" : "bg-paper-2 text-muted-brut",
-                    )}
                   >
-                    {item.visible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                    {item.visible ? (
+                      <Eye className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <EyeOff className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                    )}
                     {item.visible ? "Visible" : "Hidden"}
-                  </button>
-                  {confirmId === item.id ? (
-                    <>
-                      <span className="font-mono text-xs text-muted-brut">Delete?</span>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmId(null)}
-                        className="border-2 border-ink px-2.5 py-1 font-display text-xs font-bold uppercase hover:bg-paper-2"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDelete(item.id)}
-                        className="border-2 border-ink bg-accent-2 px-2.5 py-1 font-display text-xs font-bold uppercase text-paper hover:-translate-y-0.5"
-                      >
-                        Delete
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setEditing(item)}
-                        className="border-2 border-ink px-2.5 py-1 font-display text-xs font-bold uppercase hover:bg-paper-2"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmId(item.id)}
-                        className="border-2 border-ink px-2.5 py-1 font-display text-xs font-bold uppercase text-accent-2 hover:bg-accent-2 hover:text-paper"
-                      >
-                        Delete
-                      </button>
-                    </>
-                  )}
+                  </PillButton>
+                  <PillButton
+                    still
+                    size="sm"
+                    variant="secondary"
+                    className="border border-ink/30"
+                    aria-label={`Edit testimonial from ${item.author_name}`}
+                    onClick={() => setEditing(item)}
+                  >
+                    Edit
+                  </PillButton>
+                  <ConfirmDelete
+                    label={`testimonial from ${item.author_name}`}
+                    busy={deletingId === item.id}
+                    onConfirm={() => onDelete(item.id)}
+                  />
                 </div>
-              </div>
-            </li>
+              </LedgerCell>
+            </LedgerRow>
           ))}
-        </ul>
+        </Ledger>
       )}
-    </div>
+    </AdminPage>
   );
 }
 
@@ -265,109 +247,87 @@ function TestimonialForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="mb-8 border-[3px] border-ink bg-paper-2 p-5 shadow-brut-lg md:p-6">
-      <p className="mb-4 font-display text-sm font-bold uppercase tracking-wide">
+    <form
+      onSubmit={onSubmit}
+      className="mb-8 rounded-card border border-ink/15 bg-sheet p-5 shadow-paper md:p-6"
+    >
+      <h2 className="mb-4 font-display text-lg font-bold">
         {initial ? "Edit testimonial" : "New testimonial"}
-      </p>
+      </h2>
 
-      {error && (
-        <p role="alert" className="mb-4 border-2 border-accent-2 bg-accent-2/10 px-3 py-2 font-mono text-sm">
-          {error}
-        </p>
-      )}
+      {error && <ErrorNote>{error}</ErrorNote>}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Labeled label="Author" error={fieldErrors.author_name}>
+        <Field label="Author" htmlFor="t-author" error={fieldErrors.author_name}>
           <input
+            id="t-author"
             value={authorName}
             onChange={(e) => setAuthorName(e.target.value)}
+            aria-invalid={fieldErrors.author_name ? true : undefined}
+            aria-describedby={fieldErrors.author_name ? "t-author-error" : undefined}
             className={fieldCls(fieldErrors.author_name)}
           />
-        </Labeled>
-        <Labeled label="Role" error={fieldErrors.author_role}>
+        </Field>
+        <Field label="Role" htmlFor="t-role" error={fieldErrors.author_role}>
           <input
+            id="t-role"
             value={authorRole}
             onChange={(e) => setAuthorRole(e.target.value)}
+            aria-invalid={fieldErrors.author_role ? true : undefined}
+            aria-describedby={fieldErrors.author_role ? "t-role-error" : undefined}
             className={fieldCls(fieldErrors.author_role)}
           />
-        </Labeled>
-        <Labeled label="Company" error={fieldErrors.author_company}>
+        </Field>
+        <Field label="Company" htmlFor="t-company" error={fieldErrors.author_company}>
           <input
+            id="t-company"
             value={authorCompany}
             onChange={(e) => setAuthorCompany(e.target.value)}
+            aria-invalid={fieldErrors.author_company ? true : undefined}
+            aria-describedby={fieldErrors.author_company ? "t-company-error" : undefined}
             className={fieldCls(fieldErrors.author_company)}
           />
-        </Labeled>
+        </Field>
       </div>
 
       <div className="mt-4">
-        <Labeled label="Quote" error={fieldErrors.quote}>
+        <Field label="Quote" htmlFor="t-quote" error={fieldErrors.quote}>
           <textarea
+            id="t-quote"
             value={quote}
             onChange={(e) => setQuote(e.target.value)}
             rows={3}
-            className={cn(
-              "w-full resize-y border-2 border-ink bg-paper px-3 py-2 font-mono text-sm leading-relaxed outline-none focus:border-accent",
-              fieldErrors.quote && "border-accent-2",
-            )}
+            aria-invalid={fieldErrors.quote ? true : undefined}
+            aria-describedby={fieldErrors.quote ? "t-quote-error" : undefined}
+            className={cn(fieldCls(fieldErrors.quote), "resize-y leading-relaxed")}
           />
-        </Labeled>
+        </Field>
       </div>
 
-      <label className="mt-4 flex items-center gap-2 font-mono text-sm text-muted-brut">
+      <label className="mt-4 flex items-center gap-2 text-sm">
         <input
           type="checkbox"
           checked={visible}
           onChange={(e) => setVisible(e.target.checked)}
-          className="h-4 w-4 accent-accent-2"
+          className="h-4 w-4"
         />
         Visible on the public site
       </label>
 
       <div className="mt-5 flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={saving}
-          className="border-2 border-ink bg-accent px-4 py-2 font-display text-xs font-bold uppercase tracking-wide shadow-brut transition-transform hover:-translate-y-0.5 disabled:opacity-50"
-        >
+        <PillButton type="submit" still size="sm" disabled={saving}>
           {saving ? "Saving…" : "Save"}
-        </button>
-        <button
-          type="button"
+        </PillButton>
+        <PillButton
+          still
+          size="sm"
+          variant="secondary"
+          className="border border-ink/30"
           onClick={onCancel}
-          className="border-2 border-ink bg-paper px-4 py-2 font-display text-xs font-bold uppercase tracking-wide hover:bg-paper-2"
         >
           Cancel
-        </button>
+        </PillButton>
       </div>
     </form>
-  );
-}
-
-function Labeled({
-  label,
-  error,
-  children,
-}: {
-  label: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <p className="mb-2 font-display text-xs font-bold uppercase tracking-wider">
-        <span className="text-accent-2">— </span>
-        {label}
-      </p>
-      {children}
-      {error && <p className="mt-1 font-mono text-xs text-accent-2">{error}</p>}
-    </div>
-  );
-}
-
-function fieldCls(error?: string) {
-  return cn(
-    "w-full border-2 border-ink bg-paper px-3 py-2 font-mono text-sm outline-none focus:border-accent",
-    error && "border-accent-2",
   );
 }

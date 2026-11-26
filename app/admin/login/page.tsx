@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
+import { PillButton } from "@/components/site/parts/pill-button";
+
 export default function AdminLoginPage() {
   const router = useRouter();
   const [password, setPassword] = useState("");
@@ -37,36 +39,44 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
-      <form
-        onSubmit={onSubmit}
-        className="w-full max-w-sm space-y-4 rounded border border-black p-6"
-      >
-        <h1 className="text-xl font-semibold">Admin login</h1>
-        <label className="block space-y-1">
-          <span className="text-sm">Password</span>
-          <input
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full border border-black px-3 py-2"
-          />
-        </label>
-        {error ? (
-          <p role="alert" className="text-sm text-red-600">
-            {error}
-          </p>
-        ) : null}
-        <button
-          type="submit"
-          disabled={pending || password.length === 0}
-          className="w-full border border-black bg-black px-3 py-2 text-white disabled:opacity-60"
+    <main className="flex min-h-screen items-center justify-center bg-paper p-6">
+      <div className="w-full max-w-sm rounded-xl bg-cover p-6 text-cover-ink shadow-lift sm:p-8">
+        <form
+          onSubmit={onSubmit}
+          className="space-y-6 rounded-md bg-sheet p-6 text-ink"
         >
-          {pending ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
+          <h1 className="font-display text-2xl font-bold">Workbench</h1>
+          <div>
+            <label htmlFor="passphrase" className="block text-sm font-semibold">
+              Passphrase
+            </label>
+            <input
+              id="passphrase"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "passphrase-error" : undefined}
+              className="mt-1 w-full border-0 border-b border-ink bg-transparent px-1 py-2 text-ink transition-colors focus-visible:bg-highlight-yellow/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            />
+          </div>
+          {error ? (
+            <p id="passphrase-error" role="alert" className="text-sm text-pen-red">
+              {error}
+            </p>
+          ) : null}
+          <PillButton
+            type="submit"
+            still
+            disabled={pending || password.length === 0}
+            className="w-full"
+          >
+            {pending ? "Signing in…" : "Sign in"}
+          </PillButton>
+        </form>
+      </div>
     </main>
   );
 }

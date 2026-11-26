@@ -1,9 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { GripVertical, Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, GripVertical, Plus } from "lucide-react";
 
+import { ConfirmDelete } from "@/components/admin/confirm-delete";
+import { Field, fieldCls } from "@/components/admin/field";
+import {
+  AdminPage,
+  EmptyState,
+  ErrorNote,
+  Ledger,
+  LedgerCell,
+  LedgerRow,
+  LoadingLine,
+} from "@/components/admin/workbench";
+import { PillButton } from "@/components/site/parts/pill-button";
 import {
   ApiError,
   UNAUTHORIZED,
@@ -26,9 +38,15 @@ export default function AdminExperiencePage() {
   const [items, setItems] = useState<AdminExperience[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<EditState>(null);
-  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [savingOrder, setSavingOrder] = useState(false);
+  const [orderNote, setOrderNote] = useState<string | null>(null);
+  // Latest persist request wins; older responses are ignored so rapid
+  // Move presses never snap the list back.
+  const orderSeq = useRef(0);
+  // Move buttons by "<id>:<up|down>", and the one to re-focus after a move.
+  const moveBtns = useRef(new Map<string, HTMLButtonElement>());
+  const pendingFocus = useRef<{ id: string; dir: "up" | "down" } | null>(null);
 
   function onUnauthorized(err: unknown): boolean {
     if (err instanceof ApiError && err.message === UNAUTHORIZED) {
@@ -56,15 +74,42 @@ export default function AdminExperiencePage() {
   }, [router]);
 
   async function onDelete(id: string) {
+    setDeletingId(id);
     try {
       await deleteExperience(id);
-      setConfirmId(null);
       setItems((prev) => prev?.filter((x) => x.id !== id) ?? null);
     } catch (err) {
       if (onUnauthorized(err)) return;
       setError(err instanceof Error ? err.message : "Delete failed");
+    } finally {
+      setDeletingId(null);
     }
   }
+
+  // ---- keyboard reorder (Move up / Move down) ----------------------------
+  function onMove(index: number, delta: -1 | 1) {
+    if (!items) return;
+    const target = index + delta;
+    if (target < 0 || target >= items.length) return;
+    const next = [...items];
+    const [moved] = next.splice(index, 1);
+    next.splice(target, 0, moved);
+    setItems(next); // optimistic
+    pendingFocus.current = { id: moved.id, dir: delta === -1 ? "up" : "down" };
+    persistOrder(next.map((x) => x.id));
+  }
+
+  // Reordering re-parents the row's DOM node, which drops focus. Put it back
+  // on the same-direction button, or the other one when that is now disabled.
+  useEffect(() => {
+    const want = pendingFocus.current;
+    if (!want || !items) return;
+    pendingFocus.current = null;
+    const idx = items.findIndex((x) => x.id === want.id);
+    const atEnd = want.dir === "up" ? idx === 0 : idx === items.length - 1;
+    const dir = atEnd ? (want.dir === "up" ? "down" : "up") : want.dir;
+    moveBtns.current.get(`${want.id}:${dir}`)?.focus();
+  }, [items]);
 
   // ---- drag-to-reorder ---------------------------------------------------
   function onDrop(targetIndex: number) {
@@ -81,13 +126,18 @@ export default function AdminExperiencePage() {
   }
 
   async function persistOrder(ids: string[]) {
-    setSavingOrder(true);
+    const seq = ++orderSeq.current;
+    setOrderNote("Saving order…");
     setError(null);
     try {
       const saved = await reorderExperience(ids);
+      if (seq !== orderSeq.current) return;
       setItems(saved);
+      setOrderNote("Order saved");
     } catch (err) {
+      if (seq !== orderSeq.current) return;
       if (onUnauthorized(err)) return;
+      setOrderNote(null);
       setError(err instanceof Error ? err.message : "Could not save order");
       // Reload to recover the true order.
       try {
@@ -95,8 +145,6 @@ export default function AdminExperiencePage() {
       } catch {
         /* leave optimistic state */
       }
-    } finally {
-      setSavingOrder(false);
     }
   }
 
@@ -111,31 +159,24 @@ export default function AdminExperiencePage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-8 md:px-8 md:py-10">
-      <header className="mb-8 flex items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-brut">Content</p>
-          <h1 className="font-display text-3xl font-bold uppercase tracking-tight md:text-4xl">Experience</h1>
-          <p className="mt-1 font-mono text-xs text-muted-brut">
-            Drag the handle to reorder — the order saves automatically.
-            {savingOrder && <span className="ml-2 text-accent-2">saving…</span>}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setEditing("new")}
-          className="inline-flex items-center gap-2 border-2 border-ink bg-accent px-4 py-2.5 font-display text-sm font-bold uppercase tracking-wide shadow-brut transition-transform hover:-translate-y-0.5"
-        >
-          <Plus className="h-4 w-4" strokeWidth={2.5} />
+    <AdminPage
+      eyebrow="Content"
+      title="Experience"
+      actions={
+        <PillButton still size="sm" onClick={() => setEditing("new")}>
+          <Plus className="mr-1.5 h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
           New
-        </button>
-      </header>
+        </PillButton>
+      }
+    >
+      <p className="-mt-4 mb-6 text-sm text-pencil">
+        Drag the handle or use Move up / Move down to reorder. The order saves automatically.
+        <span role="status" className="ml-2 font-mono text-xs">
+          {orderNote}
+        </span>
+      </p>
 
-      {error && (
-        <p role="alert" className="mb-6 border-2 border-accent-2 bg-accent-2/10 px-4 py-3 font-mono text-sm">
-          {error}
-        </p>
-      )}
+      {error && <ErrorNote>{error}</ErrorNote>}
 
       {editing !== null && (
         <ExperienceForm
@@ -148,88 +189,104 @@ export default function AdminExperiencePage() {
       )}
 
       {items === null && !error ? (
-        <p className="font-mono text-sm text-muted-brut">Loading…</p>
+        <LoadingLine />
       ) : items && items.length === 0 ? (
-        <div className="border-2 border-dashed border-ink bg-paper-2 px-6 py-12 text-center">
-          <p className="font-display text-lg font-bold">No experience yet</p>
-          <p className="mt-1 font-mono text-sm text-muted-brut">Add your first role to get started.</p>
-        </div>
+        <EmptyState title="Nothing here yet">Add your first role to get started.</EmptyState>
       ) : (
-        <ul className="space-y-3">
+        <Ledger
+          caption="Experience"
+          columns={[
+            { label: "Role" },
+            { label: "Dates" },
+            { label: "Actions", align: "right", srOnly: true },
+          ]}
+        >
           {items?.map((item, i) => (
-            <li
+            <LedgerRow
               key={item.id}
               draggable
               onDragStart={() => setDragIndex(i)}
               onDragOver={(e) => e.preventDefault()}
               onDrop={() => onDrop(i)}
               onDragEnd={() => setDragIndex(null)}
-              className={cn(
-                "flex items-stretch border-2 border-ink bg-paper shadow-brut",
-                dragIndex === i && "opacity-50",
-              )}
+              className={cn(dragIndex === i && "opacity-50")}
             >
-              <span
-                className="flex cursor-grab items-center border-r-2 border-ink bg-paper-2 px-2 text-muted-brut active:cursor-grabbing"
-                title="Drag to reorder"
-                aria-label="Drag to reorder"
-              >
-                <GripVertical className="h-5 w-5" />
-              </span>
-              <div className="flex flex-1 flex-wrap items-center justify-between gap-3 px-4 py-3">
-                <div>
-                  <p className="font-display font-bold">
-                    {item.role} <span className="text-muted-brut">·</span> {item.company}
-                  </p>
-                  <p className="font-mono text-xs text-muted-brut">
-                    {item.start_date} → {item.end_date ?? "Present"}
-                    {item.location ? ` · ${item.location}` : ""}
-                  </p>
+              <LedgerCell className="min-w-44">
+                <div className="flex items-start gap-2">
+                  <GripVertical
+                    className="mt-0.5 h-5 w-5 shrink-0 cursor-grab text-pencil active:cursor-grabbing"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="font-display font-semibold">{item.role}</p>
+                    <p className="text-sm text-pencil">
+                      {item.company}
+                      {item.location ? ` · ${item.location}` : ""}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  {confirmId === item.id ? (
-                    <>
-                      <span className="font-mono text-xs text-muted-brut">Delete?</span>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmId(null)}
-                        className="border-2 border-ink px-2.5 py-1 font-display text-xs font-bold uppercase hover:bg-paper-2"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDelete(item.id)}
-                        className="border-2 border-ink bg-accent-2 px-2.5 py-1 font-display text-xs font-bold uppercase text-paper hover:-translate-y-0.5"
-                      >
-                        Delete
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setEditing(item)}
-                        className="border-2 border-ink px-2.5 py-1 font-display text-xs font-bold uppercase hover:bg-paper-2"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmId(item.id)}
-                        className="border-2 border-ink px-2.5 py-1 font-display text-xs font-bold uppercase text-accent-2 hover:bg-accent-2 hover:text-paper"
-                      >
-                        Delete
-                      </button>
-                    </>
-                  )}
+              </LedgerCell>
+              <LedgerCell mono className="whitespace-nowrap">
+                {item.start_date} → {item.end_date ?? "Present"}
+              </LedgerCell>
+              <LedgerCell align="right" className="whitespace-nowrap max-lg:whitespace-normal">
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <PillButton
+                    still
+                    size="sm"
+                    variant="secondary"
+                    className="border-0 bg-transparent px-2 text-pencil hover:bg-paper"
+                    aria-label={`Move up ${item.role} at ${item.company}`}
+                    ref={(el) => {
+                      const k = `${item.id}:up`;
+                      if (el) moveBtns.current.set(k, el);
+                      else moveBtns.current.delete(k);
+                    }}
+                    disabled={i === 0}
+                    onClick={() => onMove(i, -1)}
+                  >
+                    <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only">Move up</span>
+                  </PillButton>
+                  <PillButton
+                    still
+                    size="sm"
+                    variant="secondary"
+                    className="border-0 bg-transparent px-2 text-pencil hover:bg-paper"
+                    aria-label={`Move down ${item.role} at ${item.company}`}
+                    ref={(el) => {
+                      const k = `${item.id}:down`;
+                      if (el) moveBtns.current.set(k, el);
+                      else moveBtns.current.delete(k);
+                    }}
+                    disabled={i === items.length - 1}
+                    onClick={() => onMove(i, 1)}
+                  >
+                    <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only">Move down</span>
+                  </PillButton>
+                  <PillButton
+                    still
+                    size="sm"
+                    variant="secondary"
+                    className="border border-ink"
+                    aria-label={`Edit ${item.role} at ${item.company}`}
+                    onClick={() => setEditing(item)}
+                  >
+                    Edit
+                  </PillButton>
+                  <ConfirmDelete
+                    label={`${item.role} at ${item.company}`}
+                    busy={deletingId === item.id}
+                    onConfirm={() => onDelete(item.id)}
+                  />
                 </div>
-              </div>
-            </li>
+              </LedgerCell>
+            </LedgerRow>
           ))}
-        </ul>
+        </Ledger>
       )}
-    </div>
+    </AdminPage>
   );
 }
 
@@ -291,127 +348,115 @@ function ExperienceForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="mb-8 border-[3px] border-ink bg-paper-2 p-5 shadow-brut-lg md:p-6"
+      className="mb-8 rounded-card border border-ink/15 bg-sheet p-5 shadow-paper md:p-6"
     >
-      <p className="mb-4 font-display text-sm font-bold uppercase tracking-wide">
+      <h2 className="mb-4 font-display text-lg font-bold">
         {initial ? "Edit experience" : "New experience"}
-      </p>
+      </h2>
 
-      {error && (
-        <p role="alert" className="mb-4 border-2 border-accent-2 bg-accent-2/10 px-3 py-2 font-mono text-sm">
-          {error}
-        </p>
-      )}
+      {error && <ErrorNote>{error}</ErrorNote>}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormField label="Company" error={fieldErrors.company}>
+        <Field label="Company" htmlFor="exp-company" error={fieldErrors.company}>
           <input
+            id="exp-company"
             value={company}
             onChange={(e) => setCompany(e.target.value)}
-            className={inputCls(fieldErrors.company)}
+            aria-invalid={fieldErrors.company ? true : undefined}
+            aria-describedby={fieldErrors.company ? "exp-company-error" : undefined}
+            className={fieldCls(fieldErrors.company)}
           />
-        </FormField>
-        <FormField label="Role" error={fieldErrors.role}>
+        </Field>
+        <Field label="Role" htmlFor="exp-role" error={fieldErrors.role}>
           <input
+            id="exp-role"
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            className={inputCls(fieldErrors.role)}
+            aria-invalid={fieldErrors.role ? true : undefined}
+            aria-describedby={fieldErrors.role ? "exp-role-error" : undefined}
+            className={fieldCls(fieldErrors.role)}
           />
-        </FormField>
-        <FormField label="Location" error={fieldErrors.location}>
+        </Field>
+        <Field label="Location" htmlFor="exp-location" error={fieldErrors.location}>
           <input
+            id="exp-location"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             placeholder="Remote, Bengaluru, …"
-            className={inputCls(fieldErrors.location)}
+            aria-invalid={fieldErrors.location ? true : undefined}
+            aria-describedby={fieldErrors.location ? "exp-location-error" : undefined}
+            className={fieldCls(fieldErrors.location)}
           />
-        </FormField>
-        <FormField label="Start date" error={fieldErrors.start_date}>
+        </Field>
+        <Field label="Start date" htmlFor="exp-start" error={fieldErrors.start_date}>
           <input
+            id="exp-start"
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className={inputCls(fieldErrors.start_date)}
+            aria-invalid={fieldErrors.start_date ? true : undefined}
+            aria-describedby={fieldErrors.start_date ? "exp-start-error" : undefined}
+            className={fieldCls(fieldErrors.start_date, { mono: true })}
           />
-        </FormField>
-        <FormField label="End date" error={fieldErrors.end_date}>
-          <div className="space-y-2">
-            <label className="flex items-center gap-2 font-mono text-sm text-muted-brut">
+        </Field>
+        <div>
+          <label className="mb-1.5 flex items-center gap-2 text-sm font-semibold">
+            <input
+              type="checkbox"
+              checked={current}
+              onChange={(e) => setCurrent(e.target.checked)}
+              className="h-4 w-4"
+            />
+            Current role (no end date)
+          </label>
+          {!current && (
+            <Field label="End date" htmlFor="exp-end" error={fieldErrors.end_date}>
               <input
-                type="checkbox"
-                checked={current}
-                onChange={(e) => setCurrent(e.target.checked)}
-                className="h-4 w-4 accent-accent-2"
-              />
-              Current role (no end date)
-            </label>
-            {!current && (
-              <input
+                id="exp-end"
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className={inputCls(fieldErrors.end_date)}
+                aria-invalid={fieldErrors.end_date ? true : undefined}
+                aria-describedby={fieldErrors.end_date ? "exp-end-error" : undefined}
+                className={fieldCls(fieldErrors.end_date, { mono: true })}
               />
-            )}
-          </div>
-        </FormField>
+            </Field>
+          )}
+        </div>
       </div>
 
       <div className="mt-4">
-        <FormField label="Description (markdown)" error={fieldErrors.description}>
+        <Field
+          label="Description (markdown)"
+          htmlFor="exp-description"
+          error={fieldErrors.description}
+        >
           <textarea
+            id="exp-description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={4}
-            className="w-full resize-y border-2 border-ink bg-paper px-3 py-2 font-mono text-sm leading-relaxed outline-none focus:border-accent"
+            aria-invalid={fieldErrors.description ? true : undefined}
+            aria-describedby={fieldErrors.description ? "exp-description-error" : undefined}
+            className={cn(fieldCls(fieldErrors.description, { mono: true }), "resize-y leading-relaxed")}
           />
-        </FormField>
+        </Field>
       </div>
 
       <div className="mt-5 flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={saving}
-          className="border-2 border-ink bg-accent px-4 py-2 font-display text-xs font-bold uppercase tracking-wide shadow-brut transition-transform hover:-translate-y-0.5 disabled:opacity-50"
-        >
+        <PillButton type="submit" still size="sm" disabled={saving}>
           {saving ? "Saving…" : "Save"}
-        </button>
-        <button
-          type="button"
+        </PillButton>
+        <PillButton
+          still
+          size="sm"
+          variant="secondary"
+          className="border border-ink/30"
           onClick={onCancel}
-          className="border-2 border-ink bg-paper px-4 py-2 font-display text-xs font-bold uppercase tracking-wide hover:bg-paper-2"
         >
           Cancel
-        </button>
+        </PillButton>
       </div>
     </form>
-  );
-}
-
-function FormField({
-  label,
-  error,
-  children,
-}: {
-  label: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <p className="mb-2 font-display text-xs font-bold uppercase tracking-wider">
-        <span className="text-accent-2">— </span>
-        {label}
-      </p>
-      {children}
-      {error && <p className="mt-1 font-mono text-xs text-accent-2">{error}</p>}
-    </div>
-  );
-}
-
-function inputCls(error?: string) {
-  return cn(
-    "w-full border-2 border-ink bg-paper px-3 py-2 font-mono text-sm outline-none focus:border-accent",
-    error && "border-accent-2",
   );
 }

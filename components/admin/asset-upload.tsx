@@ -58,16 +58,9 @@ export function AssetUpload({
 
   return (
     <div className={className}>
-      <div
-        role="button"
-        tabIndex={0}
+      <button
+        type="button"
         onClick={() => inputRef.current?.click()}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            inputRef.current?.click();
-          }
-        }}
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -79,58 +72,74 @@ export function AssetUpload({
           handleFiles(e.dataTransfer.files);
         }}
         className={cn(
-          "flex cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-ink px-6 py-10 text-center transition-colors",
-          dragging ? "bg-accent/20" : "bg-paper-2 hover:bg-accent/10",
+          "flex w-full flex-col items-center justify-center gap-2 rounded-card border border-dashed border-ink/30 px-6 py-10 text-center text-ink shadow-paper transition-colors",
+          dragging ? "bg-highlight-sky/30" : "bg-sheet hover:bg-paper",
         )}
       >
-        <UploadCloud className="h-7 w-7" strokeWidth={2} />
-        <p className="font-display text-sm font-bold uppercase tracking-wide">
-          Drop files or click to upload
-        </p>
-        <p className="font-mono text-xs text-muted-brut">
+        <UploadCloud className="h-7 w-7" strokeWidth={2} aria-hidden="true" />
+        <span className="font-display text-base font-bold">Drop files or click to upload</span>
+        <span className="font-mono text-xs text-pencil">
           Uploaded directly to R2 · {accept === "image/*" ? "images" : accept}
-        </p>
-        <input
-          ref={inputRef}
-          type="file"
-          accept={accept}
-          multiple
-          className="hidden"
-          onChange={(e) => {
-            handleFiles(e.target.files);
-            e.target.value = ""; // allow re-selecting the same file
-          }}
-        />
-      </div>
+        </span>
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={accept}
+        multiple
+        tabIndex={-1}
+        aria-hidden="true"
+        className="hidden"
+        onChange={(e) => {
+          handleFiles(e.target.files);
+          e.target.value = ""; // allow re-selecting the same file
+        }}
+      />
 
       {items.length > 0 && (
-        <ul className="mt-3 space-y-2">
+        <ul
+          aria-label="Uploads"
+          className="mt-3 overflow-hidden rounded-card border border-ink/15 bg-sheet shadow-paper"
+        >
           {items.map((it) => (
-            <li key={it.name} className="border-2 border-ink bg-paper px-3 py-2">
+            <li key={it.name} className="border-b border-rule-blue px-3 py-2 last:border-b-0">
               <div className="flex items-center justify-between gap-3">
-                <span className="truncate font-mono text-xs">{it.name}</span>
+                <span className="truncate font-mono text-xs tabular-nums">{it.name}</span>
                 <span
                   className={cn(
-                    "font-mono text-xs uppercase",
-                    it.status === "error" ? "text-accent-2" : "text-muted-brut",
+                    "font-mono text-xs",
+                    it.status === "error" ? "text-pen-red" : "text-pencil",
                   )}
                 >
-                  {it.status === "done"
-                    ? "Done"
-                    : it.status === "error"
-                      ? "Failed"
-                      : `${Math.round(it.progress * 100)}%`}
+                  {it.status === "done" ? (
+                    <span className="rounded-full bg-highlight-mint px-2 py-0.5 font-sans font-semibold text-ink">
+                      Uploaded
+                    </span>
+                  ) : it.status === "error" ? (
+                    "Failed"
+                  ) : (
+                    `${Math.round(it.progress * 100)}%`
+                  )}
                 </span>
               </div>
               {it.status !== "error" ? (
-                <div className="mt-1.5 h-1.5 w-full bg-paper-2">
+                <div
+                  role="progressbar"
+                  aria-label={`${it.status === "done" ? "Uploaded" : "Uploading"} ${it.name}`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(it.progress * 100)}
+                  className="mt-1.5 h-1.5 w-full rounded-full bg-paper"
+                >
                   <div
-                    className="h-full bg-accent transition-[width]"
+                    className="h-full rounded-full bg-ink transition-[width]"
                     style={{ width: `${Math.round(it.progress * 100)}%` }}
                   />
                 </div>
               ) : (
-                <p className="mt-1 font-mono text-xs text-accent-2">{it.error}</p>
+                <p role="alert" className="mt-1 font-mono text-xs text-pen-red">
+                  {it.error}
+                </p>
               )}
             </li>
           ))}

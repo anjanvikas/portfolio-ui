@@ -1,18 +1,28 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 
 import { AssetUpload } from "@/components/admin/asset-upload";
+import { Field, fieldCls } from "@/components/admin/field";
+import { AssetTileFrame } from "@/components/admin/asset-tile";
+import { EmptyState, ErrorNote, LoadingLine } from "@/components/admin/workbench";
+import { PillButton } from "@/components/site/parts/pill-button";
 import { ApiError, UNAUTHORIZED, type Asset, fetchAssets } from "@/lib/admin-assets";
 
 // ImagePicker is the modal the editor opens to insert an image. It lists the
-// uploaded image assets in a grid, lets the admin upload new ones inline, and
-// calls onSelect(url, alt) when one is chosen. The caller decides what to do
-// with the URL (insert ![alt](url) into the body, or set it as the cover).
+// uploaded image assets as an untilted contact sheet, lets the admin upload
+// new ones inline, and calls onSelect(url, alt) when one is chosen. The caller
+// decides what to do with the URL (insert ![alt](url) into the body, or set it
+// as the cover).
 //
-// withAltPrompt — when true (body insert, SCRUM-83), a second step lets the
+// It is a native <dialog> opened with showModal(): the browser traps focus,
+// makes the page inert and routes Esc through the `cancel` event. In the alt
+// step Esc returns to the grid; otherwise it closes. Focus goes back to the
+// opener on close.
+//
+// withAltPrompt: when true (body insert, SCRUM-83), a second step lets the
 // admin enter alt text before the asset is committed. The empty string is a
 // valid choice (decorative image). When false (cover / avatar picker), the
 // modal selects immediately and alt is "".
@@ -31,7 +41,25 @@ export function ImagePicker({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<Asset | null>(null);
   const [altText, setAltText] = useState("");
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const gridRef = useRef<HTMLUListElement>(null);
   const altInputRef = useRef<HTMLInputElement | null>(null);
+  // Set once the first tile has taken focus for the current grid view.
+  const gridFocused = useRef(false);
+
+  // Open / close the native dialog from the `open` prop.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open && !dialog.open) {
+      openerRef.current = document.activeElement as HTMLElement | null;
+      gridFocused.current = false;
+      dialog.showModal();
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -43,7 +71,7 @@ export function ImagePicker({
         if (!cancelled) setAssets(data);
       } catch (err) {
         if (err instanceof ApiError && err.message === UNAUTHORIZED) {
-          if (!cancelled) setError("Session expired — reload and sign in again.");
+          if (!cancelled) setError("Session expired. Reload and sign in again.");
           return;
         }
         if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load assets");
@@ -54,44 +82,47 @@ export function ImagePicker({
     };
   }, [open]);
 
-  // Reset the alt-prompt sub-step every time the modal is closed, so a
-  // previous pending asset doesn't leak between sessions. Done via a wrapped
-  // close handler (rather than an `open`-watching effect) to avoid the
-  // set-state-in-effect anti-pattern.
-  const closeAndReset = () => {
+  const images = (assets ?? []).filter((a) => a.type.startsWith("image/"));
+  const hasImages = images.length > 0;
+
+  // Initial focus: first tile in the grid, the alt input in the alt step.
+  useEffect(() => {
+    if (!open) return;
+    if (pending) {
+      altInputRef.current?.focus();
+      return;
+    }
+    if (hasImages && !gridFocused.current) {
+      gridFocused.current = true;
+      gridRef.current?.querySelector("button")?.focus();
+    }
+  }, [open, pending, hasImages]);
+
+  function backToGrid() {
+    setPending(null);
+    setAltText("");
+    gridFocused.current = false;
+  }
+
+  // Fires after the dialog closes by any route (Esc, backdrop, Close, or the
+  // parent flipping `open`): reset the sub-step, tell the parent, hand focus
+  // back to whatever opened us.
+  const onDialogClose = useCallback(() => {
     setPending(null);
     setAltText("");
     onClose();
-  };
-
-  // Auto-focus the alt input when we enter the prompt step.
-  useEffect(() => {
-    if (pending) altInputRef.current?.focus();
-  }, [pending]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (pending) {
-        setPending(null);
-        setAltText("");
-      } else {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, pending]);
-
-  if (!open) return null;
-
-  const images = (assets ?? []).filter((a) => a.type.startsWith("image/"));
+    const opener = openerRef.current;
+    openerRef.current = null;
+    // Only reclaim focus if it is nowhere useful (body) or still in the dialog.
+    const active = document.activeElement;
+    const lost = !active || active === document.body || dialogRef.current?.contains(active);
+    if (opener && document.contains(opener) && lost) opener.focus();
+  }, [onClose]);
 
   function onAssetClicked(asset: Asset) {
     if (withAltPrompt) {
-      // Pre-fill alt from the filename (sans extension + sanitised) as a
-      // useful default the admin can refine.
+      // Pre-fill alt from the filename (sans extension, sanitised) as a
+      // default the admin can refine.
       const base = asset.filename.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
       setPending(asset);
       setAltText(base);
@@ -108,139 +139,152 @@ export function ImagePicker({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-ink/60" onClick={closeAndReset} aria-hidden />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Insert image"
-        className="relative flex max-h-[85vh] w-full max-w-3xl flex-col border-[3px] border-ink bg-paper shadow-brut-lg"
-      >
-        <header className="flex items-center justify-between border-b-[3px] border-ink bg-paper-2 px-5 py-3">
-          <h2 className="font-display text-lg font-bold uppercase tracking-tight">
-            {pending ? "Add alt text" : "Insert image"}
-          </h2>
-          <button
-            type="button"
-            onClick={closeAndReset}
-            aria-label="Close"
-            className="border-2 border-ink p-1 hover:bg-paper"
-          >
-            <X className="h-4 w-4" strokeWidth={2.5} />
-          </button>
-        </header>
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="image-picker-title"
+      onClose={onDialogClose}
+      onCancel={(e) => {
+        // Esc in the alt step goes back to the grid instead of closing.
+        if (pending) {
+          e.preventDefault();
+          backToGrid();
+        }
+      }}
+      onClick={(e) => {
+        // A click on the backdrop lands on the <dialog> element itself.
+        if (e.target === dialogRef.current) dialogRef.current?.close();
+      }}
+      className="m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-3xl overflow-hidden rounded-card border border-ink/15 bg-paper p-0 text-ink shadow-lift backdrop:bg-ink/40"
+    >
+      {open && (
+        <div className="flex max-h-[85vh] flex-col">
+          <header className="flex items-center justify-between border-b border-rule-blue bg-sheet px-5 py-3">
+            <h2 id="image-picker-title" className="font-display text-lg font-bold">
+              {pending ? "Add alt text" : "Insert image"}
+            </h2>
+            <button
+              type="button"
+              onClick={() => dialogRef.current?.close()}
+              aria-label="Close"
+              className="rounded-full border border-ink/30 p-1.5 transition-colors hover:bg-margin-red"
+            >
+              <X className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+            </button>
+          </header>
 
-        {pending ? (
-          <div className="overflow-y-auto p-5">
-            <div className="flex flex-col items-start gap-5 md:flex-row md:gap-6">
-              <div className="w-full max-w-[240px] shrink-0 border-[3px] border-ink bg-paper-2 shadow-brut">
-                <Image
-                  src={pending.url}
-                  alt={pending.filename}
-                  width={240}
-                  height={240}
-                  unoptimized
-                  className="block h-auto w-full object-cover"
-                />
-                <p className="truncate border-t-2 border-ink px-2 py-1 font-mono text-[11px]">
-                  {pending.filename}
-                </p>
-              </div>
-              <div className="flex w-full flex-1 flex-col">
-                <label htmlFor="alt-text" className="mb-2 font-display text-xs font-bold uppercase tracking-wider">
-                  <span className="text-accent-2">— </span>
-                  Alt text
-                </label>
-                <input
-                  id="alt-text"
-                  ref={altInputRef}
-                  value={altText}
-                  onChange={(e) => setAltText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      confirmAlt();
-                    }
-                  }}
-                  placeholder="Describe the image for screen readers…"
-                  className="w-full border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm outline-none focus:border-accent"
-                />
-                <p className="mt-2 font-mono text-xs text-muted-brut">
-                  Leave blank for a decorative image. Otherwise describe what&apos;s in the picture — this also becomes the inline caption.
-                </p>
-                <div className="mt-5 flex gap-3">
-                  <button
-                    type="button"
-                    onClick={confirmAlt}
-                    className="border-2 border-ink bg-accent px-5 py-2 font-display text-sm font-bold uppercase tracking-wide shadow-brut transition-transform hover:-translate-y-0.5"
-                  >
-                    Insert
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPending(null);
-                      setAltText("");
-                    }}
-                    className="border-2 border-ink bg-paper px-5 py-2 font-display text-sm font-bold uppercase tracking-wide hover:bg-paper-2"
-                  >
-                    Back
-                  </button>
+          {pending ? (
+            <div className="overflow-y-auto p-5">
+              <div className="flex flex-col items-start gap-5 md:flex-row md:gap-6">
+                <div className="w-full max-w-60 shrink-0">
+                  <AssetTileFrame>
+                    <Image
+                      src={pending.url}
+                      alt={pending.filename}
+                      width={240}
+                      height={240}
+                      unoptimized
+                      className="block h-auto w-full object-cover"
+                    />
+                    <span className="mt-2 block truncate font-mono text-xs text-pencil">
+                      {pending.filename}
+                    </span>
+                  </AssetTileFrame>
+                </div>
+                <div className="flex w-full flex-1 flex-col">
+                  <Field label="Alt text" htmlFor="alt-text">
+                    <input
+                      id="alt-text"
+                      ref={altInputRef}
+                      value={altText}
+                      onChange={(e) => setAltText(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          confirmAlt();
+                        }
+                      }}
+                      placeholder="Describe the image for screen readers…"
+                      className={fieldCls(false)}
+                    />
+                  </Field>
+                  <p className="mt-2 text-xs text-pencil">
+                    Leave blank for a decorative image. Otherwise describe what&apos;s in the
+                    picture. This also becomes the inline caption.
+                  </p>
+                  <div className="mt-5 flex gap-3">
+                    <PillButton still size="sm" onClick={confirmAlt}>
+                      Insert
+                    </PillButton>
+                    <PillButton
+                      still
+                      size="sm"
+                      variant="secondary"
+                      className="border border-ink/30"
+                      onClick={backToGrid}
+                    >
+                      Back
+                    </PillButton>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ) : (
-          <div className="overflow-y-auto p-5">
-            <AssetUpload
-              onUploaded={(a) => setAssets((prev) => [a, ...(prev ?? []).filter((x) => x.id !== a.id)])}
-              accept="image/*"
-              className="mb-6"
-            />
+          ) : (
+            <div className="overflow-y-auto p-5">
+              <AssetUpload
+                onUploaded={(a) => {
+                  // Keep focus where it is (the upload button) after an upload.
+                  gridFocused.current = true;
+                  setAssets((prev) => [a, ...(prev ?? []).filter((x) => x.id !== a.id)]);
+                }}
+                accept="image/*"
+                className="mb-6"
+              />
 
-            {error && (
-              <p role="alert" className="mb-4 border-2 border-accent-2 bg-accent-2/10 px-4 py-3 font-mono text-sm">
-                {error}
-              </p>
-            )}
+              {error && <ErrorNote>{error}</ErrorNote>}
 
-            {assets === null && !error ? (
-              <p className="font-mono text-sm text-muted-brut">Loading…</p>
-            ) : images.length === 0 ? (
-              <p className="font-mono text-sm text-muted-brut">
-                No images yet — upload one above to insert it.
-              </p>
-            ) : (
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-                {images.map((asset) => (
-                  <li key={asset.id}>
-                    <button
-                      type="button"
-                      onClick={() => onAssetClicked(asset)}
-                      title={`Insert ${asset.filename}`}
-                      className="group block w-full border-2 border-ink bg-paper-2 transition-transform hover:-translate-y-0.5 hover:shadow-brut"
-                    >
-                      <span className="block aspect-square overflow-hidden">
-                        <Image
-                          src={asset.url}
-                          alt={asset.filename}
-                          width={160}
-                          height={160}
-                          unoptimized
-                          className="h-full w-full object-cover"
-                        />
-                      </span>
-                      <span className="block truncate border-t-2 border-ink px-2 py-1 text-left font-mono text-[11px] group-hover:bg-accent">
-                        {asset.filename}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+              {assets === null && !error ? (
+                <LoadingLine />
+              ) : images.length === 0 ? (
+                <EmptyState title="No images yet">Upload one above to insert it.</EmptyState>
+              ) : (
+                <ul
+                  ref={gridRef}
+                  aria-label="Images"
+                  className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4"
+                >
+                  {images.map((asset) => (
+                    <li key={asset.id}>
+                      <button
+                        type="button"
+                        onClick={() => onAssetClicked(asset)}
+                        title={`Insert ${asset.filename}`}
+                        className="block w-full rounded-sm text-left"
+                      >
+                        <AssetTileFrame interactive>
+                          <span className="block aspect-square overflow-hidden">
+                            <Image
+                              src={asset.url}
+                              alt=""
+                              width={160}
+                              height={160}
+                              unoptimized
+                              className="h-full w-full object-cover"
+                            />
+                          </span>
+                          <span className="mt-2 block truncate font-mono text-xs text-pencil">
+                            {asset.filename}
+                          </span>
+                        </AssetTileFrame>
+                        <span className="sr-only">Insert {asset.filename}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </dialog>
   );
 }

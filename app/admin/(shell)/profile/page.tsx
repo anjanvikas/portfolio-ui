@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 
 import { Field, fieldCls } from "@/components/admin/field";
 import { ImagePicker } from "@/components/admin/image-picker";
+import { AdminPage, FORM_WIDTH, ErrorNote, LoadingLine } from "@/components/admin/workbench";
+import { PillButton } from "@/components/site/parts/pill-button";
 import {
   ApiError,
   UNAUTHORIZED,
@@ -102,38 +104,40 @@ export default function AdminProfilePage() {
 
   if (loadError) {
     return (
-      <div className="mx-auto max-w-2xl px-5 py-16 text-center">
-        <p className="font-display text-xl font-bold">{loadError}</p>
-      </div>
+      <AdminPage title="Profile" width={FORM_WIDTH}>
+        <ErrorNote>{loadError}</ErrorNote>
+      </AdminPage>
     );
   }
 
   if (!loaded) {
-    return <p className="px-5 py-10 font-mono text-sm text-muted-brut md:px-8">Loading…</p>;
+    return (
+      <div className="px-5 py-10 md:px-8">
+        <LoadingLine />
+      </div>
+    );
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-8 md:px-8 md:py-10">
-      <header className="mb-8 flex items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-brut">Settings</p>
-          <h1 className="font-display text-3xl font-bold uppercase tracking-tight md:text-4xl">Profile</h1>
-        </div>
-        <span aria-live="polite" className="font-mono text-xs text-muted-brut">
+    <AdminPage
+      eyebrow="Settings"
+      title="Profile"
+      width={FORM_WIDTH}
+      actions={
+        <span role="status" className="font-mono text-xs text-pencil">
           {saving ? "Saving…" : savedNote}
         </span>
-      </header>
-
-      {error && (
-        <p role="alert" className="mb-6 border-2 border-accent-2 bg-accent-2/10 px-4 py-3 font-mono text-sm">
-          {error}
-        </p>
-      )}
+      }
+    >
+      {error && <ErrorNote>{error}</ErrorNote>}
 
       <form onSubmit={onSubmit} className="space-y-6">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          <Field label="Name" error={fieldErrors.name}>
+          <Field label="Name" htmlFor="p-name" error={fieldErrors.name}>
             <input
+              id="p-name"
+              aria-invalid={fieldErrors.name ? true : undefined}
+              aria-describedby={fieldErrors.name ? "p-name-error" : undefined}
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
@@ -142,8 +146,11 @@ export default function AdminProfilePage() {
               className={fieldCls(fieldErrors.name)}
             />
           </Field>
-          <Field label="Email" error={fieldErrors.email}>
+          <Field label="Email" htmlFor="p-email" error={fieldErrors.email}>
             <input
+              id="p-email"
+              aria-invalid={fieldErrors.email ? true : undefined}
+              aria-describedby={fieldErrors.email ? "p-email-error" : undefined}
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -152,8 +159,11 @@ export default function AdminProfilePage() {
               className={fieldCls(fieldErrors.email)}
             />
           </Field>
-          <Field label="Headline" error={fieldErrors.headline}>
+          <Field label="Headline" htmlFor="p-headline" error={fieldErrors.headline}>
             <input
+              id="p-headline"
+              aria-invalid={fieldErrors.headline ? true : undefined}
+              aria-describedby={fieldErrors.headline ? "p-headline-error" : undefined}
               value={headline}
               onChange={(e) => {
                 setHeadline(e.target.value);
@@ -162,8 +172,11 @@ export default function AdminProfilePage() {
               className={fieldCls(fieldErrors.headline)}
             />
           </Field>
-          <Field label="Location" error={fieldErrors.location}>
+          <Field label="Location" htmlFor="p-location" error={fieldErrors.location}>
             <input
+              id="p-location"
+              aria-invalid={fieldErrors.location ? true : undefined}
+              aria-describedby={fieldErrors.location ? "p-location-error" : undefined}
               value={location}
               onChange={(e) => {
                 setLocation(e.target.value);
@@ -174,61 +187,68 @@ export default function AdminProfilePage() {
           </Field>
         </div>
 
-        <Field label="Avatar URL" error={fieldErrors.avatar_url}>
+        <Field label="Avatar URL" htmlFor="p-avatar" error={fieldErrors.avatar_url}>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <div className="flex flex-1 gap-2">
               <input
+                id="p-avatar"
+                aria-invalid={fieldErrors.avatar_url ? true : undefined}
+                aria-describedby={fieldErrors.avatar_url ? "p-avatar-error" : undefined}
                 value={avatarUrl}
                 onChange={(e) => {
                   setAvatarUrl(e.target.value);
                   touch();
                 }}
                 placeholder="https://…"
-                className={fieldCls(fieldErrors.avatar_url)}
+                className={fieldCls(fieldErrors.avatar_url, { mono: true })}
               />
-              <button
-                type="button"
+              <PillButton
+                still
+                size="sm"
+                variant="secondary"
+                className="shrink-0 self-start border border-ink/30"
                 onClick={() => setPickingAvatar(true)}
-                className="shrink-0 border-2 border-ink bg-paper px-3 font-display text-xs font-bold uppercase hover:bg-accent"
               >
                 Pick
-              </button>
+              </PillButton>
             </div>
             <AvatarPreview src={avatarUrl} name={name} />
           </div>
         </Field>
 
-        <Field label="Resume URL" error={fieldErrors.resume_url}>
+        <Field label="Resume URL" htmlFor="p-resume" error={fieldErrors.resume_url}>
           <input
+            id="p-resume"
+            aria-invalid={fieldErrors.resume_url ? true : undefined}
+            aria-describedby={fieldErrors.resume_url ? "p-resume-error" : undefined}
             value={resumeUrl}
             onChange={(e) => {
               setResumeUrl(e.target.value);
               touch();
             }}
             placeholder="https://… (or leave blank to use the R2 resume)"
-            className={fieldCls(fieldErrors.resume_url)}
+            className={fieldCls(fieldErrors.resume_url, { mono: true })}
           />
         </Field>
 
-        <Field label="Bio (markdown)" error={fieldErrors.bio}>
+        <Field label="Bio (markdown)" htmlFor="p-bio" error={fieldErrors.bio}>
           <textarea
+            id="p-bio"
+            aria-invalid={fieldErrors.bio ? true : undefined}
+            aria-describedby={fieldErrors.bio ? "p-bio-error" : undefined}
             value={bio}
             onChange={(e) => {
               setBio(e.target.value);
               touch();
             }}
             rows={8}
-            className="w-full resize-y border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm leading-relaxed outline-none focus:border-accent"
+            className={`${fieldCls(fieldErrors.bio, { mono: true })} resize-y leading-relaxed`}
           />
         </Field>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="border-2 border-ink bg-accent px-5 py-2.5 font-display text-sm font-bold uppercase tracking-wide shadow-brut transition-transform hover:-translate-y-0.5 disabled:opacity-50"
-        >
+        <PillButton type="submit" still disabled={saving}>
           {saving ? "Saving…" : "Save profile"}
-        </button>
+        </PillButton>
       </form>
 
       <ImagePicker
@@ -240,24 +260,21 @@ export default function AdminProfilePage() {
           setPickingAvatar(false);
         }}
       />
-    </div>
+    </AdminPage>
   );
 }
 
 // SCRUM-82 — Live preview of how the avatar will render in the Hero / About.
-// Mirrors components/site/hero.tsx Avatar exactly: 3px ink ring, offset brut
-// shadow, and the same "[avatar]" slug fallback when the URL is empty or
-// fails to load. The avatar img remounts when `src` changes (keyed below) so
-// its own error state resets without needing a side-effect.
+// Shown as an untilted polaroid frame. The avatar img remounts when `src`
+// changes (keyed below) so its own error state resets without a side-effect.
 function AvatarPreview({ src, name }: { src: string; name: string }) {
   const trimmed = src.trim();
   const isStubUrl = !trimmed || trimmed.includes("example.com");
 
   return (
     <div className="flex items-start gap-4">
-      <div className="relative h-28 w-28 shrink-0">
-        <div className="absolute inset-0 translate-x-[5px] translate-y-[5px] rounded-full bg-ink" />
-        <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full border-[3px] border-ink bg-paper-2">
+      <div className="shrink-0 border border-ink/15 bg-sheet p-2 pb-6 shadow-paper">
+        <div className="flex h-28 w-28 items-center justify-center overflow-hidden bg-paper">
           {isStubUrl ? (
             <AvatarFallback />
           ) : (
@@ -266,11 +283,9 @@ function AvatarPreview({ src, name }: { src: string; name: string }) {
         </div>
       </div>
       <div className="mt-1 flex flex-col">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-muted-brut">
-          Live preview
-        </p>
-        <p className="mt-1 max-w-[18ch] font-body text-xs leading-snug text-muted-brut">
-          Matches the Hero / About circle. Empty or broken URLs render the{" "}
+        <p className="font-mono text-xs text-pencil">Live preview</p>
+        <p className="mt-1 max-w-[18ch] text-xs leading-snug text-pencil">
+          Matches the Hero / About photo. Empty or broken URLs render the{" "}
           <code className="font-mono">[avatar]</code> fallback.
         </p>
       </div>
@@ -279,11 +294,7 @@ function AvatarPreview({ src, name }: { src: string; name: string }) {
 }
 
 function AvatarFallback() {
-  return (
-    <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-brut">
-      [avatar]
-    </span>
-  );
+  return <span className="font-mono text-xs font-bold text-pencil">[avatar]</span>;
 }
 
 function AvatarImage({ src, alt }: { src: string; alt: string }) {
@@ -294,6 +305,10 @@ function AvatarImage({ src, alt }: { src: string; alt: string }) {
     <img
       src={src}
       alt={alt}
+      referrerPolicy="no-referrer"
+      onLoad={(e) => {
+        if (e.currentTarget.naturalWidth === 0) setErrored(true);
+      }}
       onError={() => setErrored(true)}
       className="h-full w-full object-cover"
     />

@@ -1,11 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { Image as ImageIcon, X } from "lucide-react";
+import { Image as ImageIcon } from "lucide-react";
 
+import { EditorBar, TitleSlugRow } from "@/components/admin/editor-chrome";
+import { Field, fieldCls } from "@/components/admin/field";
 import { ImagePicker } from "@/components/admin/image-picker";
+import { TagInput } from "@/components/admin/tag-input";
+import { ErrorNote } from "@/components/admin/workbench";
+import { PillButton } from "@/components/site/parts/pill-button";
 import {
   ApiError,
   UNAUTHORIZED,
@@ -45,9 +49,11 @@ export function ProjectEditor({ initial }: { initial?: AdminProject }) {
   const [savedNote, setSavedNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  // Serialised form at load / last save; "Unsaved changes" means it differs.
+  const [snapshot, setSnapshot] = useState(() => JSON.stringify(buildInput()));
   const [pickingCover, setPickingCover] = useState(false);
 
-  const dirty = savedNote === null;
+  const dirty = JSON.stringify(buildInput()) !== snapshot;
 
   function touch() {
     setSavedNote(null);
@@ -100,6 +106,7 @@ export function ProjectEditor({ initial }: { initial?: AdminProject }) {
       const input = buildInput();
       const saved = id ? await updateProject(id, input) : await createProject(input);
       applySaved(saved);
+      setSnapshot(JSON.stringify({ ...input, slug: saved.slug, tags: saved.tags }));
       if (!id) {
         window.history.replaceState(null, "", `/admin/projects/${saved.id}`);
       }
@@ -132,129 +139,72 @@ export function ProjectEditor({ initial }: { initial?: AdminProject }) {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-1px)] flex-col">
-      {/* Topbar */}
-      <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-ink bg-paper-2 px-5 py-3 md:px-8">
-        <div className="flex items-center gap-3">
-          <Link href="/admin/projects" className="font-mono text-xs uppercase tracking-widest text-muted-brut hover:text-ink">
-            Projects
-          </Link>
-          <span className="font-mono text-xs text-muted-brut">·</span>
-          <span className="font-mono text-xs uppercase tracking-widest text-ink">
-            {id ? "Editor" : "New"}
-          </span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span aria-live="polite" className="font-mono text-xs text-muted-brut">
-            {saving ? "Saving…" : dirty ? "Unsaved changes" : savedNote}
-          </span>
-          {status === "published" && (
-            <Link
-              href={`/projects/${slug}`}
-              target="_blank"
-              rel="noreferrer"
-              className="border-2 border-ink px-3 py-2 font-display text-xs font-bold uppercase tracking-wide hover:bg-paper"
-            >
-              View ↗
-            </Link>
-          )}
-          <button
-            type="button"
-            onClick={onSaveDraft}
-            disabled={saving !== null}
-            className="border-2 border-ink bg-paper px-3 py-2 font-display text-xs font-bold uppercase tracking-wide shadow-brut transition-transform hover:-translate-y-0.5 disabled:opacity-50"
-          >
-            Save draft
-          </button>
-          <button
-            type="button"
-            onClick={onPublish}
-            disabled={saving !== null}
-            className="border-2 border-ink bg-accent px-3 py-2 font-display text-xs font-bold uppercase tracking-wide shadow-brut transition-transform hover:-translate-y-0.5 disabled:opacity-50"
-          >
-            {status === "published" ? "Update ↻" : "Publish →"}
-          </button>
-        </div>
-      </header>
+    <div className="flex min-h-[calc(100vh-1px)] flex-col bg-paper">
+      <EditorBar
+        section="Projects"
+        sectionHref="/admin/projects"
+        isNew={!id}
+        saving={saving}
+        dirty={dirty}
+        savedNote={savedNote}
+        status={status}
+        viewHref={`/projects/${slug}`}
+        onSaveDraft={onSaveDraft}
+        onPublish={onPublish}
+      />
 
       {error && (
-        <p role="alert" className="border-b-2 border-accent-2 bg-accent-2/10 px-5 py-2 font-mono text-sm md:px-8">
-          {error}
-        </p>
+        <div className="px-5 pt-4 md:px-8">
+          <ErrorNote>{error}</ErrorNote>
+        </div>
       )}
 
-      {/* Title + slug row */}
-      <div className="border-b-2 border-ink px-5 py-5 md:px-8">
-        <input
-          value={title}
-          onChange={(e) => {
-            const v = e.target.value;
-            setTitle(v);
-            if (!slugLocked) setSlug(slugify(v));
-            touch();
-          }}
-          placeholder="Untitled project"
-          className={cn(
-            "w-full border-0 border-b-[3px] border-transparent bg-transparent font-display text-3xl font-bold leading-tight outline-none placeholder:text-muted-brut/50 focus:border-accent md:text-5xl",
-            fieldErrors.title && "border-accent-2",
-          )}
-        />
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-mono text-sm text-muted-brut">
-            <span>slug ·</span>
-            {slugEditing ? (
-              <input
-                value={slug}
-                autoFocus
-                onChange={(e) => {
-                  setSlug(e.target.value);
-                  setSlugLocked(true);
-                  touch();
-                }}
-                onBlur={() => setSlugEditing(false)}
-                className="border-2 border-ink bg-paper px-2 py-0.5 font-mono text-sm text-ink outline-none"
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => setSlugEditing(true)}
-                className="text-ink underline decoration-dotted underline-offset-4 hover:decoration-accent"
-                title="Edit slug"
-              >
-                {slug || "—"}
-              </button>
-            )}
-          </div>
-          <span
-            className={cn(
-              "inline-block border-2 border-ink px-2 py-0.5 font-display text-xs font-bold uppercase tracking-wide",
-              status === "published" ? "bg-accent" : "bg-paper-2 text-muted-brut",
-            )}
-          >
-            status · {status}
-            {publishedAt ? ` · ${publishedAt}` : ""}
-          </span>
-        </div>
-      </div>
+      <TitleSlugRow
+        kind="project"
+        title={title}
+        slug={slug}
+        slugEditing={slugEditing}
+        status={status}
+        publishedAt={publishedAt}
+        titleError={fieldErrors.title}
+        slugError={fieldErrors.slug}
+        onTitle={(v) => {
+          setTitle(v);
+          if (!slugLocked) setSlug(slugify(v));
+          touch();
+        }}
+        onSlug={(v) => {
+          setSlug(v);
+          setSlugLocked(true);
+          touch();
+        }}
+        onSlugEditing={setSlugEditing}
+      />
 
       {/* Two columns: metadata | three markdown body sections */}
-      <div className="grid flex-1 grid-cols-1 gap-px bg-ink/15 lg:grid-cols-[340px_1fr]">
+      <div className="grid flex-1 grid-cols-1 gap-4 p-4 md:p-6 lg:grid-cols-[340px_1fr]">
         {/* Metadata panel */}
-        <aside className="space-y-6 bg-paper p-5 md:p-6">
-          <Field label="Tagline">
+        <aside
+          aria-label="Project metadata"
+          className="space-y-5 self-start rounded-card border border-ink/15 bg-sheet p-5 shadow-paper"
+        >
+          <Field label="Tagline" htmlFor="proj-tagline" error={fieldErrors.tagline}>
             <input
+              id="proj-tagline"
               value={tagline}
               onChange={(e) => {
                 setTagline(e.target.value);
                 touch();
               }}
               placeholder="One-line hook"
-              className="w-full border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+              aria-invalid={fieldErrors.tagline ? true : undefined}
+              aria-describedby={fieldErrors.tagline ? "proj-tagline-error" : undefined}
+              className={fieldCls(fieldErrors.tagline, { mono: false })}
             />
           </Field>
-
-          <Field label="Summary">
+          <Field label="Summary" htmlFor="proj-summary" error={fieldErrors.summary}>
             <textarea
+              id="proj-summary"
               value={summary}
               onChange={(e) => {
                 setSummary(e.target.value);
@@ -262,12 +212,15 @@ export function ProjectEditor({ initial }: { initial?: AdminProject }) {
               }}
               rows={3}
               placeholder="Card subtitle + meta description."
-              className="w-full resize-none border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm leading-snug outline-none focus:border-accent"
+              aria-invalid={fieldErrors.summary ? true : undefined}
+              aria-describedby={fieldErrors.summary ? "proj-summary-error" : undefined}
+              className={cn(fieldCls(fieldErrors.summary), "resize-none leading-snug")}
             />
           </Field>
 
-          <Field label="Tags">
+          <Field label="Tags" htmlFor="proj-tags">
             <TagInput
+              id="proj-tags"
               tags={tags}
               onChange={(t) => {
                 setTags(t);
@@ -276,52 +229,63 @@ export function ProjectEditor({ initial }: { initial?: AdminProject }) {
             />
           </Field>
 
-          <Field label="Cover image URL">
+          <Field label="Cover image URL" htmlFor="proj-cover" error={fieldErrors.cover_url}>
             <div className="flex gap-2">
               <input
+                id="proj-cover"
                 value={coverUrl}
                 onChange={(e) => {
                   setCoverUrl(e.target.value);
                   touch();
                 }}
                 placeholder="https://…"
-                className="w-full border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+                aria-invalid={fieldErrors.cover_url ? true : undefined}
+                aria-describedby={fieldErrors.cover_url ? "proj-cover-error" : undefined}
+                className={fieldCls(fieldErrors.cover_url, { mono: true })}
               />
-              <button
-                type="button"
+              <PillButton
+                still
+                size="sm"
+                variant="secondary"
+                className="shrink-0 self-start border border-ink/30"
                 onClick={() => setPickingCover(true)}
-                className="shrink-0 border-2 border-ink bg-paper px-3 font-display text-xs font-bold uppercase hover:bg-accent"
               >
                 Pick
-              </button>
+              </PillButton>
             </div>
           </Field>
 
-          <Field label="Repo URL">
+          <Field label="Repo URL" htmlFor="proj-repo" error={fieldErrors.repo_url}>
             <input
+              id="proj-repo"
               value={repoUrl}
               onChange={(e) => {
                 setRepoUrl(e.target.value);
                 touch();
               }}
               placeholder="https://github.com/…"
-              className="w-full border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+              aria-invalid={fieldErrors.repo_url ? true : undefined}
+              aria-describedby={fieldErrors.repo_url ? "proj-repo-error" : undefined}
+              className={fieldCls(fieldErrors.repo_url, { mono: true })}
             />
           </Field>
 
-          <Field label="Live URL">
+          <Field label="Live URL" htmlFor="proj-live" error={fieldErrors.live_url}>
             <input
+              id="proj-live"
               value={liveUrl}
               onChange={(e) => {
                 setLiveUrl(e.target.value);
                 touch();
               }}
               placeholder="https://…"
-              className="w-full border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+              aria-invalid={fieldErrors.live_url ? true : undefined}
+              aria-describedby={fieldErrors.live_url ? "proj-live-error" : undefined}
+              className={fieldCls(fieldErrors.live_url, { mono: true })}
             />
           </Field>
 
-          <label className="flex items-center gap-3 border-2 border-ink bg-paper-2 px-3 py-2.5">
+          <label className="flex items-center gap-3 rounded-md border border-ink/20 bg-sheet px-3 py-2.5 text-sm font-semibold">
             <input
               type="checkbox"
               checked={featured}
@@ -329,35 +293,39 @@ export function ProjectEditor({ initial }: { initial?: AdminProject }) {
                 setFeatured(e.target.checked);
                 touch();
               }}
-              className="h-4 w-4 accent-accent-2"
+              className="h-4 w-4"
             />
-            <span className="font-display text-xs font-bold uppercase tracking-wide">
-              Featured on homepage
-            </span>
+            Featured on homepage
           </label>
         </aside>
 
         {/* Body sections */}
-        <section className="space-y-px bg-ink/15">
+        <section aria-label="Case study" className="min-w-0 space-y-4">
           <BodySection
+            id="proj-overview"
             label="Overview"
             value={bodyOverview}
+            error={fieldErrors.body_overview}
             onChange={(v) => {
               setBodyOverview(v);
               touch();
             }}
           />
           <BodySection
+            id="proj-why"
             label="Why I built this"
             value={bodyWhyBuilt}
+            error={fieldErrors.body_why_built}
             onChange={(v) => {
               setBodyWhyBuilt(v);
               touch();
             }}
           />
           <BodySection
+            id="proj-learning"
             label="Learning journey"
             value={bodyLearning}
+            error={fieldErrors.body_learning}
             onChange={(v) => {
               setBodyLearning(v);
               touch();
@@ -375,27 +343,28 @@ export function ProjectEditor({ initial }: { initial?: AdminProject }) {
           setPickingCover(false);
         }}
       />
-      {/* Per-body image picker is mounted by BodySection itself so each section
-          stays self-contained. */}
     </div>
   );
 }
 
 function BodySection({
+  id,
   label,
   value,
+  error,
   onChange,
 }: {
+  id: string;
   label: string;
   value: string;
+  error?: string;
   onChange: (v: string) => void;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
-  // SCRUM-83 — insert ![alt](url) at the cursor (or append) when an image is
-  // picked. Mirrors the post editor's insertAtCursor so a project body gets
-  // the same authoring affordance as a blog post.
+  // SCRUM-83: insert ![alt](url) at the cursor (or append) when an image is
+  // picked, same affordance as the post editor.
   function insertAtCursor(text: string) {
     const el = textareaRef.current;
     if (!el) {
@@ -412,30 +381,39 @@ function BodySection({
   }
 
   return (
-    <div className="bg-paper p-5 md:p-6">
-      <div className="mb-2 flex items-baseline justify-between gap-2">
-        <p className="font-display text-xs font-bold uppercase tracking-wider">
-          <span className="text-accent-2">— </span>
-          {label} <span className="text-muted-brut">(markdown)</span>
-        </p>
-        <button
-          type="button"
+    <div className="rounded-card border border-ink/15 bg-sheet p-5 shadow-paper">
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <label htmlFor={id} className="text-sm font-semibold text-ink">
+          {label} <span className="font-normal text-pencil">(markdown)</span>
+        </label>
+        <PillButton
+          still
+          size="sm"
+          variant="secondary"
+          className="border border-ink/30"
           onClick={() => setPickerOpen(true)}
-          className="inline-flex items-center gap-1.5 border-2 border-ink bg-paper-2 px-2 py-1 font-display text-[11px] font-bold uppercase tracking-wide hover:bg-accent"
         >
-          <ImageIcon className="h-3.5 w-3.5" strokeWidth={2.5} />
+          <ImageIcon className="mr-1.5 h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
           Insert image
-        </button>
+        </PillButton>
       </div>
       <textarea
+        id={id}
         ref={textareaRef}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rows={10}
         placeholder={`## ${label}\n\nWrite in markdown…`}
         spellCheck
-        className="w-full resize-y border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm leading-relaxed outline-none focus:border-accent"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={cn(fieldCls(error, { mono: true }), "resize-y leading-relaxed focus-visible:bg-highlight-yellow/10")}
       />
+      {error && (
+        <p id={`${id}-error`} className="mt-1 font-mono text-xs text-pen-red">
+          {error}
+        </p>
+      )}
 
       <ImagePicker
         open={pickerOpen}
@@ -445,76 +423,6 @@ function BodySection({
           setPickerOpen(false);
         }}
         withAltPrompt
-      />
-    </div>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <p className="mb-2 font-display text-xs font-bold uppercase tracking-wider">
-        <span className="text-accent-2">— </span>
-        {label}
-      </p>
-      {children}
-    </div>
-  );
-}
-
-// Simple chip input: Enter adds a tag, × removes it. Projects share the global
-// tag pool but a plain input is enough here (no autocomplete needed).
-function TagInput({
-  tags,
-  onChange,
-}: {
-  tags: string[];
-  onChange: (tags: string[]) => void;
-}) {
-  const [query, setQuery] = useState("");
-
-  function add(name: string) {
-    const v = name.trim();
-    if (!v) return;
-    if (!tags.some((t) => t.toLowerCase() === v.toLowerCase())) {
-      onChange([...tags, v]);
-    }
-    setQuery("");
-  }
-
-  return (
-    <div>
-      {tags.length > 0 && (
-        <div className="mb-2 flex flex-wrap gap-1.5">
-          {tags.map((tag) => (
-            <span
-              key={tag}
-              className="inline-flex items-center gap-1 border-2 border-ink bg-paper px-2 py-0.5 font-mono text-xs"
-            >
-              {tag}
-              <button
-                type="button"
-                aria-label={`Remove ${tag}`}
-                onClick={() => onChange(tags.filter((t) => t !== tag))}
-                className="text-muted-brut hover:text-accent-2"
-              >
-                <X className="h-3 w-3" strokeWidth={2.5} />
-              </button>
-            </span>
-          ))}
-        </div>
-      )}
-      <input
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            add(query);
-          }
-        }}
-        placeholder="type a tag, press Enter…"
-        className="w-full border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm outline-none focus:border-accent"
       />
     </div>
   );

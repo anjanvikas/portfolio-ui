@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { ProjectEditor } from "@/components/admin/project-editor";
+import { AdminPage, FORM_WIDTH, ErrorNote, LoadingLine } from "@/components/admin/workbench";
+import { PillButton } from "@/components/site/parts/pill-button";
 import {
   ApiError,
   UNAUTHORIZED,
@@ -47,20 +48,21 @@ export default function EditProjectPage(props: { params: Promise<{ id: string }>
 
   if (error) {
     return (
-      <div className="mx-auto max-w-2xl px-5 py-16 text-center">
-        <p className="font-display text-xl font-bold">{error}</p>
-        <Link
-          href="/admin/projects"
-          className="mt-4 inline-block border-2 border-ink bg-paper px-4 py-2 font-display text-sm font-bold uppercase shadow-brut"
-        >
+      <AdminPage title="Project" width={FORM_WIDTH}>
+        <ErrorNote>{error}</ErrorNote>
+        <PillButton href="/admin/projects" still variant="secondary" className="border border-ink/30">
           Back to projects
-        </Link>
-      </div>
+        </PillButton>
+      </AdminPage>
     );
   }
 
   if (!project) {
-    return <p className="px-5 py-10 font-mono text-sm text-muted-brut md:px-8">Loading…</p>;
+    return (
+      <div className="px-5 py-10 md:px-8">
+        <LoadingLine />
+      </div>
+    );
   }
 
   return <ProjectEditor initial={project} />;

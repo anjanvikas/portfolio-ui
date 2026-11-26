@@ -98,7 +98,7 @@ table("Informational", pairs.info, 4.5, false);
 
 // Full matrix of text tokens x surfaces so new combinations are visible.
 const fgs = ["ink", "ink-body", "pencil", "pen-red", "pen-blue", "code-ink", "code-comment", "code-keyword", "code-string", "code-number", "code-title", "paper"];
-const bgs = ["paper", "sheet", "sticky", "sticky-sky", "sticky-mint", "sticky-pink", "highlight-yellow", "highlight-sky", "highlight-pink", "highlight-mint", "cork", "code", "band"];
+const bgs = ["paper", "sheet", "sticky", "sticky-sky", "sticky-mint", "sticky-pink", "highlight-yellow", "highlight-sky", "highlight-pink", "highlight-mint", "cork", "code", "cover"];
 console.log("\n### Matrix (text token x surface; < 4.5 marked *)\n");
 console.log(`| fg \\ bg | ${bgs.join(" | ")} |`);
 console.log(`|---|${bgs.map(() => "---").join("|")}|`);

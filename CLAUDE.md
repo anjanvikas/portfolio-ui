@@ -10,6 +10,6 @@ Structure: `../docs/architecture/frontend.md`. API contract: `../docs/architectu
 - API types: `lib/api.ts` (public) and `lib/admin-*.ts` (admin). They must mirror the Go DTOs field-for-field.
 - Server components by default; `"use client"` only for interactivity. Public data uses `serverAPIBase()` with `revalidate`.
 - Components: `components/site/` (public), `components/admin/`, `components/ui/` (primitives). Reuse before adding.
-- Styling: notebook tokens only (`bg-paper|sheet`, `text-ink|pencil`, `bg-highlight-*`, `paper-dots|ruled|graph|cork`, `shadow-paper|lift|pill`, `ease-spring`, `duration-hop|lift|pop|wobble`, `font-display|body|mono|hand`). No raw hex or `dark:` variants (dark mode is force-off). Motion transforms use `motion-safe:`. Brut tokens (`shadow-brut*`, `accent`, `accent-2`, `paper-2`, `muted-brut`, `-fixed`, `band`) are deprecated aliases, deleted in phase 9; don't use them in new code.
+- Styling: notebook tokens only (`bg-paper|sheet`, `text-ink|pencil`, `bg-highlight-*`, `paper-dots|ruled|graph|cork`, `shadow-paper|lift|pill`, `bg-cover|text-cover-ink`, `ease-spring`, `duration-hop|lift|pop|wobble`, `font-display|body|mono|hand`). No raw hex or `dark:` variants (dark mode is force-off). Motion transforms use `motion-safe:`.
 - `../docs/design/notebook-redesign.md` and the concept canvas (`../docs/design/canvas/`) are canonical for F19. Figma and `../docs/figma/` are retired.
 - Done means `npx tsc --noEmit && npm run lint` pass. Edits are eslint --fix'd by a hook.

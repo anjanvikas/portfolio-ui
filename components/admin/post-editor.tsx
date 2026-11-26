@@ -1,12 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Bold, Code, FileUp, Heading, Image as ImageIcon, Italic, Quote, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Bold, Code, FileUp, Heading, Image as ImageIcon, Italic, Quote } from "lucide-react";
 
+import { EditorBar, TitleSlugRow } from "@/components/admin/editor-chrome";
+import { Field, fieldCls } from "@/components/admin/field";
 import { ImagePicker } from "@/components/admin/image-picker";
+import { TagInput } from "@/components/admin/tag-input";
+import { ErrorNote } from "@/components/admin/workbench";
+import { PostSheet } from "@/components/site/blog/post-sheet";
 import { Markdown } from "@/components/site/markdown/markdown";
+import { PillButton } from "@/components/site/parts/pill-button";
 import { convertDocx } from "@/lib/admin-assets";
 import {
   ApiError,
@@ -62,6 +67,8 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
   const [savedNote, setSavedNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  // Serialised form at load / last save; "Unsaved changes" means it differs.
+  const [snapshot, setSnapshot] = useState(() => JSON.stringify(buildInput()));
 
   const bodyRef = useRef<HTMLTextAreaElement>(null);
 
@@ -103,6 +110,7 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
       const input = buildInput();
       const saved = id ? await updatePost(id, input) : await createPost(input);
       applySaved(saved);
+      setSnapshot(JSON.stringify({ ...input, slug: saved.slug, tags: saved.tags }));
       if (!id) {
         // First save of a new post: swap the URL to the edit route so reloads
         // and further saves target the same record (without a full nav).
@@ -262,121 +270,67 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
     }
   }
 
-  const dirty = savedNote === null;
+  const dirty = JSON.stringify(buildInput()) !== snapshot;
+  const err = (k: keyof PostInput) => fieldErrors[k];
+  const invalid = (k: keyof PostInput, id: string) => ({
+    "aria-invalid": err(k) ? (true as const) : undefined,
+    "aria-describedby": err(k) ? `${id}-error` : undefined,
+  });
 
   return (
-    <div className="flex min-h-[calc(100vh-1px)] flex-col">
-      {/* Topbar */}
-      <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-ink bg-paper-2 px-5 py-3 md:px-8">
-        <div className="flex items-center gap-3">
-          <Link href="/admin/posts" className="font-mono text-xs uppercase tracking-widest text-muted-brut hover:text-ink">
-            Posts
-          </Link>
-          <span className="font-mono text-xs text-muted-brut">·</span>
-          <span className="font-mono text-xs uppercase tracking-widest text-ink">
-            {id ? "Editor" : "New"}
-          </span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span aria-live="polite" className="font-mono text-xs text-muted-brut">
-            {saving ? "Saving…" : dirty ? "Unsaved changes" : savedNote}
-          </span>
-          {status === "published" && (
-            <Link
-              href={`/blog/${slug}`}
-              target="_blank"
-              rel="noreferrer"
-              className="border-2 border-ink px-3 py-2 font-display text-xs font-bold uppercase tracking-wide hover:bg-paper"
-            >
-              View ↗
-            </Link>
-          )}
-          <button
-            type="button"
-            onClick={onSaveDraft}
-            disabled={saving !== null}
-            className="border-2 border-ink bg-paper px-3 py-2 font-display text-xs font-bold uppercase tracking-wide shadow-brut transition-transform hover:-translate-y-0.5 disabled:opacity-50"
-          >
-            Save draft
-          </button>
-          <button
-            type="button"
-            onClick={onPublish}
-            disabled={saving !== null}
-            className="border-2 border-ink bg-accent px-3 py-2 font-display text-xs font-bold uppercase tracking-wide shadow-brut transition-transform hover:-translate-y-0.5 disabled:opacity-50"
-          >
-            {status === "published" ? "Update ↻" : "Publish →"}
-          </button>
-        </div>
-      </header>
+    <div className="flex min-h-[calc(100vh-1px)] flex-col bg-paper">
+      <EditorBar
+        section="Posts"
+        sectionHref="/admin/posts"
+        isNew={!id}
+        saving={saving}
+        dirty={dirty}
+        savedNote={savedNote}
+        status={status}
+        viewHref={`/blog/${slug}`}
+        onSaveDraft={onSaveDraft}
+        onPublish={onPublish}
+      />
 
       {error && (
-        <p role="alert" className="border-b-2 border-accent-2 bg-accent-2/10 px-5 py-2 font-mono text-sm md:px-8">
-          {error}
-        </p>
+        <div className="px-5 pt-4 md:px-8">
+          <ErrorNote>{error}</ErrorNote>
+        </div>
       )}
 
-      {/* Title + slug row */}
-      <div className="border-b-2 border-ink px-5 py-5 md:px-8">
-        <input
-          value={title}
-          onChange={(e) => {
-            const v = e.target.value;
-            setTitle(v);
-            // Slug tracks the title until the author edits it by hand.
-            if (!slugLocked) setSlug(slugify(v));
-            setSavedNote(null);
-          }}
-          placeholder="Untitled post"
-          className={cn(
-            "w-full border-0 border-b-[3px] border-transparent bg-transparent font-display text-3xl font-bold leading-tight outline-none placeholder:text-muted-brut/50 focus:border-accent md:text-5xl",
-            fieldErrors.title && "border-accent-2",
-          )}
-        />
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-mono text-sm text-muted-brut">
-            <span>slug ·</span>
-            {slugEditing ? (
-              <input
-                value={slug}
-                autoFocus
-                onChange={(e) => {
-                  setSlug(e.target.value);
-                  setSlugLocked(true);
-                  setSavedNote(null);
-                }}
-                onBlur={() => setSlugEditing(false)}
-                className="border-2 border-ink bg-paper px-2 py-0.5 font-mono text-sm text-ink outline-none"
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => setSlugEditing(true)}
-                className="text-ink underline decoration-dotted underline-offset-4 hover:decoration-accent"
-                title="Edit slug"
-              >
-                {slug || "—"}
-              </button>
-            )}
-          </div>
-          <span
-            className={cn(
-              "inline-block border-2 border-ink px-2 py-0.5 font-display text-xs font-bold uppercase tracking-wide",
-              status === "published" ? "bg-accent" : "bg-paper-2 text-muted-brut",
-            )}
-          >
-            status · {status}
-            {publishedAt ? ` · ${publishedAt}` : ""}
-          </span>
-        </div>
-      </div>
+      <TitleSlugRow
+        kind="post"
+        title={title}
+        slug={slug}
+        slugEditing={slugEditing}
+        status={status}
+        publishedAt={publishedAt}
+        titleError={err("title")}
+        slugError={err("slug")}
+        onTitle={(v) => {
+          setTitle(v);
+          // Slug tracks the title until the author edits it by hand.
+          if (!slugLocked) setSlug(slugify(v));
+          setSavedNote(null);
+        }}
+        onSlug={(v) => {
+          setSlug(v);
+          setSlugLocked(true);
+          setSavedNote(null);
+        }}
+        onSlugEditing={setSlugEditing}
+      />
 
       {/* Three columns: metadata | editor | preview */}
-      <div className="grid flex-1 grid-cols-1 gap-px bg-ink/15 lg:grid-cols-[320px_1fr_1fr]">
+      <div className="grid flex-1 grid-cols-1 gap-4 p-4 lg:grid-cols-[320px_1fr_1fr] md:p-6">
         {/* Metadata panel */}
-        <aside className="space-y-6 bg-paper p-5 md:p-6">
-          <Field label="Series">
+        <aside
+          aria-label="Post metadata"
+          className="space-y-5 rounded-card border border-ink/15 bg-sheet p-5 shadow-paper"
+        >
+          <Field label="Series" htmlFor="post-series" error={seriesError ?? undefined}>
             <select
+              id="post-series"
               value={newSeriesMode ? "__new__" : seriesId ?? ""}
               onChange={(e) => {
                 if (e.target.value === "__new__") {
@@ -387,9 +341,9 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
                 setSeriesId(e.target.value || null);
                 setSavedNote(null);
               }}
-              className="w-full border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+              className={fieldCls(false, { mono: true })}
             >
-              <option value="">— None —</option>
+              <option value="">None</option>
               {seriesList.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -399,47 +353,57 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
             </select>
             {newSeriesMode && (
               <div className="mt-2 space-y-2">
+                <label htmlFor="post-new-series" className="sr-only">
+                  New series name
+                </label>
+                <input
+                  id="post-new-series"
+                  autoFocus
+                  value={newSeriesName}
+                  onChange={(e) => setNewSeriesName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleCreateSeries();
+                    }
+                  }}
+                  placeholder="New series name"
+                  aria-invalid={seriesError ? true : undefined}
+                  aria-describedby={seriesError ? "post-series-error" : undefined}
+                  className={fieldCls(false, { mono: true })}
+                />
                 <div className="flex gap-2">
-                  <input
-                    autoFocus
-                    value={newSeriesName}
-                    onChange={(e) => setNewSeriesName(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleCreateSeries();
-                      }
-                    }}
-                    placeholder="New series name"
-                    className="w-full border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm outline-none focus:border-accent"
-                  />
-                  <button
-                    type="button"
+                  <PillButton
+                    still
+                    size="sm"
                     onClick={handleCreateSeries}
                     disabled={creatingSeries || !newSeriesName.trim()}
-                    className="shrink-0 border-2 border-ink bg-paper px-3 font-display text-xs font-bold uppercase hover:bg-accent disabled:opacity-50"
                   >
-                    {creatingSeries ? "…" : "Create"}
-                  </button>
-                  <button
-                    type="button"
+                    {creatingSeries ? "Creating…" : "Create"}
+                  </PillButton>
+                  <PillButton
+                    still
+                    size="sm"
+                    variant="secondary"
+                    className="border border-ink/30"
                     onClick={() => {
                       setNewSeriesMode(false);
                       setNewSeriesName("");
                       setSeriesError(null);
                     }}
-                    className="shrink-0 border-2 border-ink bg-paper px-3 font-display text-xs font-bold uppercase hover:bg-paper-2"
                   >
                     Cancel
-                  </button>
+                  </PillButton>
                 </div>
-                {seriesError && <p className="font-mono text-xs text-red-600">{seriesError}</p>}
               </div>
             )}
             {seriesId && (
-              <label className="mt-2 flex items-center gap-2 font-mono text-sm text-muted-brut">
-                Part
+              <div className="mt-2 flex items-center gap-2 text-sm text-pencil">
+                <label htmlFor="post-series-order" className="font-mono text-xs font-semibold text-ink">
+                  Part
+                </label>
                 <input
+                  id="post-series-order"
                   type="number"
                   min={1}
                   value={seriesOrder}
@@ -447,16 +411,18 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
                     setSeriesOrder(Math.max(1, Number(e.target.value) || 1));
                     setSavedNote(null);
                   }}
-                  className="w-16 border-2 border-ink bg-paper px-2 py-1 font-mono text-sm outline-none focus:border-accent"
+                  className={cn(fieldCls(false, { mono: true }), "w-20")}
                 />
-              </label>
+              </div>
             )}
           </Field>
 
-          <Field label="Tags">
+          <Field label="Tags" htmlFor="post-tags">
             <TagInput
+              id="post-tags"
               tags={tags}
               suggestions={allTags}
+              placeholder="Type to autocomplete"
               onChange={(t) => {
                 setTags(t);
                 setSavedNote(null);
@@ -464,29 +430,34 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
             />
           </Field>
 
-          <Field label="Cover image URL">
+          <Field label="Cover image URL" htmlFor="post-cover" error={err("cover_url")}>
             <div className="flex gap-2">
               <input
+                id="post-cover"
                 value={coverUrl}
                 onChange={(e) => {
                   setCoverUrl(e.target.value);
                   setSavedNote(null);
                 }}
                 placeholder="https://…"
-                className="w-full border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+                {...invalid("cover_url", "post-cover")}
+                className={fieldCls(err("cover_url"), { mono: true })}
               />
-              <button
-                type="button"
+              <PillButton
+                still
+                size="sm"
+                variant="secondary"
+                className="shrink-0 self-start border border-ink/30"
                 onClick={() => setPicker("cover")}
-                className="shrink-0 border-2 border-ink bg-paper px-3 font-display text-xs font-bold uppercase hover:bg-accent"
               >
                 Pick
-              </button>
+              </PillButton>
             </div>
           </Field>
 
-          <Field label="Excerpt">
+          <Field label="Excerpt" htmlFor="post-excerpt" error={err("excerpt")}>
             <textarea
+              id="post-excerpt"
               value={excerpt}
               onChange={(e) => {
                 setExcerpt(e.target.value.slice(0, EXCERPT_MAX));
@@ -494,34 +465,42 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
               }}
               rows={3}
               placeholder="Card subtitle + meta description."
-              className="w-full resize-none border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm leading-snug outline-none focus:border-accent"
+              {...invalid("excerpt", "post-excerpt")}
+              className={cn(fieldCls(err("excerpt")), "resize-none leading-snug")}
             />
-            <p className="mt-1 text-right font-mono text-xs text-muted-brut">
+            <p className="mt-1 text-right font-mono text-xs text-pencil">
               {excerpt.length}/{EXCERPT_MAX}
             </p>
           </Field>
         </aside>
 
         {/* Editor pane */}
-        <section className="flex flex-col bg-ink">
-          <div className="flex items-center gap-1 border-b-2 border-paper/20 bg-ink px-3 py-2">
+        <section
+          aria-label="Body"
+          className="flex min-w-0 flex-col rounded-card border border-ink/15 bg-sheet shadow-paper"
+        >
+          <div
+            role="toolbar"
+            aria-label="Formatting"
+            className="flex items-center gap-1 border-b border-rule-blue px-3 py-2"
+          >
             <ToolbarBtn label="Bold" onClick={() => wrapSelection("**")}>
-              <Bold className="h-4 w-4" />
+              <Bold className="h-4 w-4" aria-hidden="true" />
             </ToolbarBtn>
             <ToolbarBtn label="Italic" onClick={() => wrapSelection("_")}>
-              <Italic className="h-4 w-4" />
+              <Italic className="h-4 w-4" aria-hidden="true" />
             </ToolbarBtn>
             <ToolbarBtn label="Heading" onClick={() => prefixLine("## ")}>
-              <Heading className="h-4 w-4" />
+              <Heading className="h-4 w-4" aria-hidden="true" />
             </ToolbarBtn>
             <ToolbarBtn label="Inline code" onClick={() => wrapSelection("`")}>
-              <Code className="h-4 w-4" />
+              <Code className="h-4 w-4" aria-hidden="true" />
             </ToolbarBtn>
             <ToolbarBtn label="Quote" onClick={() => prefixLine("> ")}>
-              <Quote className="h-4 w-4" />
+              <Quote className="h-4 w-4" aria-hidden="true" />
             </ToolbarBtn>
             <ToolbarBtn label="Insert image" onClick={() => setPicker("body")}>
-              <ImageIcon className="h-4 w-4" />
+              <ImageIcon className="h-4 w-4" aria-hidden="true" />
             </ToolbarBtn>
             <div className="ml-auto">
               <ToolbarBtn
@@ -529,13 +508,15 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
                 onClick={() => docxRef.current?.click()}
                 disabled={importing}
               >
-                <FileUp className="h-4 w-4" />
+                <FileUp className="h-4 w-4" aria-hidden="true" />
               </ToolbarBtn>
             </div>
             <input
               ref={docxRef}
               type="file"
               accept=".docx"
+              tabIndex={-1}
+              aria-hidden="true"
               className="hidden"
               onChange={(e) => {
                 onImportDocx(e.target.files?.[0]);
@@ -543,7 +524,11 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
               }}
             />
           </div>
+          <label htmlFor="post-body" className="sr-only">
+            Body (markdown)
+          </label>
           <textarea
+            id="post-body"
             ref={bodyRef}
             value={body}
             onChange={(e) => {
@@ -552,22 +537,25 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
             }}
             placeholder="# Write your post in markdown…"
             spellCheck
-            className="min-h-[60vh] flex-1 resize-none bg-ink px-5 py-4 font-mono text-sm leading-relaxed text-paper caret-accent outline-none selection:bg-accent selection:text-ink"
+            {...invalid("body", "post-body")}
+            className="min-h-[60vh] flex-1 resize-none rounded-b-card border-0 bg-sheet px-5 py-4 font-mono text-sm leading-relaxed text-ink caret-ink transition-colors placeholder:text-pencil focus-visible:bg-highlight-yellow/10"
           />
+          {err("body") && (
+            <p id="post-body-error" className="px-5 pb-3 font-mono text-xs text-pen-red">
+              {err("body")}
+            </p>
+          )}
         </section>
 
-        {/* Preview pane — same renderer as /blog/[slug] (no drift) */}
-        <section className="overflow-y-auto bg-paper p-5 md:p-6">
-          <p className="mb-4 font-mono text-xs uppercase tracking-widest text-muted-brut">
-            Preview
-          </p>
+        {/* Preview pane: the real blog reading sheet and renderer (no drift) */}
+        <section aria-label="Preview" className="min-w-0 overflow-x-clip">
+          <h2 className="mb-3 font-mono text-xs text-pencil">Preview</h2>
           {body.trim() ? (
-            // Same reading density as /blog/[slug], on a clipped ruled sheet.
-            <div className="overflow-clip rounded-[6px] border-[1.5px] border-ink bg-sheet px-6 py-6">
+            <PostSheet compact>
               <Markdown density="reading" body={body} />
-            </div>
+            </PostSheet>
           ) : (
-            <p className="font-body text-muted-brut">Nothing to preview yet.</p>
+            <p className="text-pencil">Nothing to preview yet.</p>
           )}
         </section>
       </div>
@@ -578,18 +566,6 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
         onSelect={onPickAsset}
         withAltPrompt={picker === "body"}
       />
-    </div>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <p className="mb-2 font-display text-xs font-bold uppercase tracking-wider">
-        <span className="text-accent-2">— </span>
-        {label}
-      </p>
-      {children}
     </div>
   );
 }
@@ -606,117 +582,17 @@ function ToolbarBtn({
   disabled?: boolean;
 }) {
   return (
-    <button
-      type="button"
+    <PillButton
+      still
+      size="sm"
+      variant="secondary"
       title={label}
       aria-label={label}
       onClick={onClick}
       disabled={disabled}
-      className="flex h-8 w-8 items-center justify-center border-2 border-paper/30 bg-ink text-paper hover:border-accent hover:text-accent disabled:opacity-40"
+      className="h-8 w-8 border border-ink/20 px-0 py-0"
     >
       {children}
-    </button>
-  );
-}
-
-// Tag chips + autocomplete. Enter (or click) adds a tag; suggestions filter the
-// existing tag list; an exact-miss offers "+ create".
-function TagInput({
-  tags,
-  suggestions,
-  onChange,
-}: {
-  tags: string[];
-  suggestions: string[];
-  onChange: (tags: string[]) => void;
-}) {
-  const [query, setQuery] = useState("");
-
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return suggestions
-      .filter(
-        (s) =>
-          s.toLowerCase().includes(q) &&
-          !tags.some((t) => t.toLowerCase() === s.toLowerCase()),
-      )
-      .slice(0, 6);
-  }, [query, suggestions, tags]);
-
-  const exactExists =
-    matches.some((m) => m.toLowerCase() === query.trim().toLowerCase()) ||
-    tags.some((t) => t.toLowerCase() === query.trim().toLowerCase());
-
-  function add(name: string) {
-    const v = name.trim();
-    if (!v) return;
-    if (!tags.some((t) => t.toLowerCase() === v.toLowerCase())) {
-      onChange([...tags, v]);
-    }
-    setQuery("");
-  }
-
-  return (
-    <div>
-      {tags.length > 0 && (
-        <div className="mb-2 flex flex-wrap gap-1.5">
-          {tags.map((tag) => (
-            <span
-              key={tag}
-              className="inline-flex items-center gap-1 border-2 border-ink bg-paper px-2 py-0.5 font-mono text-xs"
-            >
-              {tag}
-              <button
-                type="button"
-                aria-label={`Remove ${tag}`}
-                onClick={() => onChange(tags.filter((t) => t !== tag))}
-                className="text-muted-brut hover:text-accent-2"
-              >
-                <X className="h-3 w-3" strokeWidth={2.5} />
-              </button>
-            </span>
-          ))}
-        </div>
-      )}
-      <input
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            add(query);
-          }
-        }}
-        placeholder="type to autocomplete…"
-        className="w-full border-2 border-ink bg-paper-2 px-3 py-2 font-mono text-sm outline-none focus:border-accent"
-      />
-      {(matches.length > 0 || (query.trim() && !exactExists)) && (
-        <ul className="mt-1 border-2 border-ink bg-paper">
-          {matches.map((m) => (
-            <li key={m}>
-              <button
-                type="button"
-                onClick={() => add(m)}
-                className="block w-full px-3 py-1.5 text-left font-mono text-sm hover:bg-accent"
-              >
-                {m}
-              </button>
-            </li>
-          ))}
-          {query.trim() && !exactExists && (
-            <li>
-              <button
-                type="button"
-                onClick={() => add(query)}
-                className="block w-full px-3 py-1.5 text-left font-mono text-sm hover:bg-accent"
-              >
-                + create “{query.trim()}”
-              </button>
-            </li>
-          )}
-        </ul>
-      )}
-    </div>
+    </PillButton>
   );
 }

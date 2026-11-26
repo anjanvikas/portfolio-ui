@@ -1,11 +1,13 @@
 import Link from "next/link";
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
+import type { AnchorHTMLAttributes, ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { PILL_HOP_CLASSES } from "./motion";
 
 type Common = {
-  variant?: "primary" | "secondary" | "highlight";
-  size?: "md" | "lg";
+  variant?: "primary" | "secondary" | "highlight" | "danger";
+  size?: "sm" | "md" | "lg";
+  /** Drops the hop/tilt hover (admin workbench). Default false. */
+  still?: boolean;
   external?: boolean;
   children: ReactNode;
   className?: string;
@@ -16,26 +18,36 @@ type AsLink = Common & { href: string } & Omit<
     keyof Common | "href"
   >;
 type AsButton = Common & { href?: undefined } & Omit<
-    ButtonHTMLAttributes<HTMLButtonElement>,
+    ComponentPropsWithRef<"button">,
     keyof Common
   >;
 
 export type PillButtonProps = AsLink | AsButton;
 
 const base =
-  `inline-flex items-center justify-center rounded-full text-base ${PILL_HOP_CLASSES} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`;
+  "inline-flex items-center justify-center rounded-full text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 export function PillButton(props: PillButtonProps) {
-  const { variant = "primary", size = "md", external, className, children } =
-    props;
+  const {
+    variant = "primary",
+    size = "md",
+    still = false,
+    external,
+    className,
+    children,
+  } = props;
   const classes = cn(
     base,
+    still ? "transition-colors disabled:opacity-60" : PILL_HOP_CLASSES,
     variant === "primary" &&
       "bg-ink text-sheet font-bold shadow-pill px-[26px] py-[15px]",
     variant === "secondary" &&
       "bg-sheet text-ink border-2 border-ink font-semibold px-[22px] py-[13px]",
     variant === "highlight" &&
       "bg-highlight-yellow text-ink font-bold px-[26px] py-[15px]",
+    variant === "danger" &&
+      "bg-margin-red text-ink font-bold px-[22px] py-[13px]",
+    size === "sm" && "px-3.5 py-1.5 text-sm",
     size === "lg" && "text-lg",
     className,
   );
@@ -44,13 +56,14 @@ export function PillButton(props: PillButtonProps) {
     const {
       variant: _v,
       size: _s,
+      still: _st,
       external: _e,
       className: _c,
       children: _ch,
       href,
       ...rest
     } = props as AsLink;
-    void _v; void _s; void _e; void _c; void _ch;
+    void _v; void _s; void _st; void _e; void _c; void _ch;
     if (external) {
       return (
         <a
@@ -74,6 +87,7 @@ export function PillButton(props: PillButtonProps) {
   const {
     variant: _v,
     size: _s,
+    still: _st,
     external: _e,
     className: _c,
     children: _ch,
@@ -81,7 +95,7 @@ export function PillButton(props: PillButtonProps) {
     type,
     ...rest
   } = props as AsButton;
-  void _v; void _s; void _e; void _c; void _ch; void _h;
+  void _v; void _s; void _st; void _e; void _c; void _ch; void _h;
   return (
     <button {...rest} type={type ?? "button"} className={classes}>
       {children}

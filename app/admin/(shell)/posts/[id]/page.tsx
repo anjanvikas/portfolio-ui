@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { PostEditor } from "@/components/admin/post-editor";
+import { AdminPage, FORM_WIDTH, ErrorNote, LoadingLine } from "@/components/admin/workbench";
+import { PillButton } from "@/components/site/parts/pill-button";
 import {
   ApiError,
   UNAUTHORIZED,
@@ -49,23 +50,20 @@ export default function EditPostPage(props: {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-2xl px-5 py-16 text-center">
-        <p className="font-display text-xl font-bold">{error}</p>
-        <Link
-          href="/admin/posts"
-          className="mt-4 inline-block border-2 border-ink bg-paper px-4 py-2 font-display text-sm font-bold uppercase shadow-brut"
-        >
+      <AdminPage title="Post" width={FORM_WIDTH}>
+        <ErrorNote>{error}</ErrorNote>
+        <PillButton href="/admin/posts" still variant="secondary" className="border border-ink/30">
           Back to posts
-        </Link>
-      </div>
+        </PillButton>
+      </AdminPage>
     );
   }
 
   if (!post) {
     return (
-      <p className="px-5 py-10 font-mono text-sm text-muted-brut md:px-8">
-        Loading…
-      </p>
+      <div className="px-5 py-10 md:px-8">
+        <LoadingLine />
+      </div>
     );
   }
 

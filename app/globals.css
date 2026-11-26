@@ -71,6 +71,8 @@
   --color-pen-red: var(--pen-red);
   --color-pen-blue: var(--pen-blue);
   --color-pin-red: var(--pin-red);
+  --color-cover: var(--cover);
+  --color-cover-ink: var(--cover-ink);
   --color-sticky: var(--sticky);
   --color-sticky-sky: var(--sticky-sky);
   --color-sticky-mint: var(--sticky-mint);
@@ -94,14 +96,6 @@
   /* ---- Shared (shadcn) mappings ---- */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -130,26 +124,6 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-
-  /* ---- DEPRECATED aliases — delete in phase 9 ---- */
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-accent-2: var(--accent-2);
-  --color-paper-2: var(--paper-2);
-  --color-muted-brut: var(--muted-brut);
-  --shadow-brut: 4px 4px 0 0 var(--ink);
-  --shadow-brut-lg: 6px 6px 0 0 var(--ink);
-  --shadow-brut-hover: 8px 8px 0 0 var(--ink);
-  --shadow-brut-press: 2px 2px 0 0 var(--ink);
-  --color-ink-fixed: var(--ink-fixed);
-  --color-paper-fixed: var(--paper-fixed);
-  --color-paper-2-fixed: var(--paper-2-fixed);
-  --color-muted-brut-fixed: var(--muted-brut-fixed);
-  --color-band: var(--band);
-  --color-band-foreground: var(--band-foreground);
-  --shadow-brut-fixed: 4px 4px 0 0 var(--ink-fixed);
-  --shadow-brut-fixed-hover: 8px 8px 0 0 var(--ink-fixed);
-  --shadow-brut-fixed-press: 2px 2px 0 0 var(--ink-fixed);
 }
 
 :root {
@@ -178,6 +152,9 @@
   --paper-dot: #d9cfbd;
   --graph-line: #eae2d3;
   --code: #1f1b16;
+  /* Closed-notebook cover (login) and the footer strip: stays dark in dark mode */
+  --cover: #1f1b16;
+  --cover-ink: #fbf7ee;
   --rule: 36px;
 
   /* motion presets */
@@ -185,20 +162,6 @@
   --motion-lift: 320ms;
   --motion-pop: 420ms;
   --motion-wobble: 500ms;
-
-  /* ---- DEPRECATED aliases (old brutalist names) — delete in phase 9 ---- */
-  --paper-2: var(--sheet);
-  --muted-brut: var(--pencil);
-  --accent: var(--highlight-yellow);
-  --accent-foreground: var(--ink);
-  --accent-2: var(--pen-red);
-  --band: var(--ink);
-  --band-foreground: var(--paper);
-  /* -fixed never follow .dark, so they are literals */
-  --ink-fixed: #1f1b16;
-  --paper-fixed: #fbf7ee;
-  --paper-2-fixed: #fffdf8;
-  --muted-brut-fixed: #5e574d;
 
   /* shadcn vars mapped to notebook tokens */
   --background: var(--paper);
@@ -223,14 +186,6 @@
   --chart-4: var(--highlight-mint);
   --chart-5: var(--highlight-pink);
   --radius: 0.625rem;
-  --sidebar: var(--sheet);
-  --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--ink);
-  --sidebar-primary-foreground: var(--sheet);
-  --sidebar-accent: var(--highlight-yellow);
-  --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
 }
 
 /* DORMANT — dark mode is force-off (layout.tsx themeScript strips .dark).
@@ -249,11 +204,8 @@
   --highlight-yellow: rgb(242 209 107 / 0.38);
   --sticky: #e3d58a;
   --code: #0f1115;
-  /* Deprecated aliases that must stay dark/lamp-yellow so bands and accent
-     surfaces don't go light when dark mode returns. */
-  --band: #0f1115;
-  --band-foreground: #ece7de;
-  --accent: #f2d16b;
+  --cover: #0f1115;
+  --cover-ink: #ece7de;
   /* TODO phase 10: sky/pink/mint glows, rule-blue, margin-red, cork, pen-red, shadows */
 }
 
@@ -362,10 +314,10 @@
     outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
-  /* Dark / ink surfaces (code printouts, bands, ink pills): a light ring so the
+  /* Dark / ink surfaces (code printouts, covers, ink pills): a light ring so the
      indicator stays >= 3:1 where the ink default would vanish. */
   .bg-code :focus-visible,
-  .bg-band :focus-visible,
+  .bg-cover :focus-visible,
   .bg-ink :focus-visible {
     outline-color: var(--code-ink);
   }

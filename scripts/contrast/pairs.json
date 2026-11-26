@@ -255,15 +255,15 @@
     },
     {
       "fg": "highlight-yellow",
-      "bg": "band",
+      "bg": "cover",
       "alpha": 1,
-      "where": "site-footer.tsx"
+      "where": "site-footer.tsx, admin login cover"
     },
     {
-      "fg": "band-foreground",
-      "bg": "band",
+      "fg": "cover-ink",
+      "bg": "cover",
       "alpha": 1,
-      "where": "site-footer.tsx"
+      "where": "site-footer.tsx, admin login cover"
     },
     {
       "fg": "sheet",
@@ -305,12 +305,5 @@
       "where": "error accents"
     }
   ],
-  "info": [
-    {
-      "fg": "accent-2",
-      "bg": "sheet",
-      "alpha": 1,
-      "where": "admin only (deprecated alias of pen-red); informational"
-    }
-  ]
+  "info": []
 }
