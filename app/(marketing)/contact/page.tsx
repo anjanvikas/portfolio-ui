@@ -6,6 +6,7 @@ import {
   CONTACT_INTRO,
   SKIP_FORM_LABEL,
 } from "@/components/site/contact/content";
+import { pageMetadata } from "@/lib/og";
 import { ContactForm } from "@/components/site/contact-form";
 import { Highlight } from "@/components/site/parts/highlight";
 import { PillButton } from "@/components/site/parts/pill-button";
@@ -13,11 +14,12 @@ import { fetchProfile } from "@/lib/api";
 import { safeHref } from "@/lib/links";
 import { httpUrl } from "@/lib/projects";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact — Anjan Vikas Reddy",
   description:
     "Get in touch about roles, collaborations, or just to say hello.",
-};
+  path: "/contact",
+});
 
 export default async function ContactPage() {
   // ISR profile fetch (60s) -> form hydrates as a client island.

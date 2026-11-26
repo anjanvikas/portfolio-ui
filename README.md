@@ -30,6 +30,9 @@ Copy `.env.local.example` to `.env.local` and fill in:
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `NEXT_PUBLIC_API_URL` | yes | Base URL of the Go API (e.g. `http://localhost:8080`) |
+| `INTERNAL_API_URL` | no | Server-side API URL (Cloud Run in production); defaults to `NEXT_PUBLIC_API_URL` |
+| `NEXT_PUBLIC_SITE_URL` | prod | Canonical origin, no trailing slash. Drives `metadataBase` and absolute `og:image` URLs. Inlined at build time. Falls back to `VERCEL_PROJECT_PRODUCTION_URL`, then `http://localhost:3000` |
+| `NEXT_PUBLIC_HOMEPAGE_OG_URL` | no | Public URL of the notebook home OG card (printed by `make og-homepage`). Unset: `${SITE_URL}/og-home.png` |
 
 `.env.local` is git-ignored. Production values are configured in Vercel.
 

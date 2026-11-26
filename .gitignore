@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local preview dev-server config
 .claude/
+
+# lighthouse reports
+.lighthouse/

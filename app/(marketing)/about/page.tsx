@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { pageMetadata } from "@/lib/og";
 import { InsideCover } from "@/components/site/about/inside-cover";
 import {
   TESTIMONIALS_HEADING,
@@ -9,11 +10,12 @@ import { HighlightHeading } from "@/components/site/parts/highlight";
 import { TestimonialsStrip } from "@/components/site/testimonials-strip";
 import { fetchExperience, fetchProfile, fetchTestimonials } from "@/lib/api";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About — Anjan Vikas Reddy",
   description:
     "Background, work history, and what people I've worked with have to say.",
-};
+  path: "/about",
+});
 
 export default async function AboutPage() {
   // All three feeds are ISR (60s); admin edits land within one revalidate

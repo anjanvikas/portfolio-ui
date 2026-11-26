@@ -22,12 +22,14 @@ export function PinnedProjectCard({
   pin,
   tint,
   offset = false,
+  priority = false,
 }: {
   project: ProjectCard;
   tilt: number;
   pin: PinColor;
   tint: keyof typeof TINT;
   offset?: boolean;
+  priority?: boolean;
 }) {
   const year = projectYear(project.published_at);
   const tags = uniqueTags(project.tags ?? []);
@@ -55,6 +57,7 @@ export function PinnedProjectCard({
               src={project.cover_url}
               alt=""
               fill
+              priority={priority}
               sizes="(min-width: 768px) 360px, 100vw"
               className="object-cover"
             />

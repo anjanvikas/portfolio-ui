@@ -7,6 +7,7 @@ import {
   BLOG_META_TITLE,
   BLOG_TITLE,
 } from "@/components/site/blog/content";
+import { pageMetadata } from "@/lib/og";
 import { PostShelf } from "@/components/site/blog/post-shelf";
 import { SeriesShelf } from "@/components/site/blog/series-shelf";
 import { HighlightHeading } from "@/components/site/parts/highlight";
@@ -15,10 +16,11 @@ import { fetchPosts } from "@/lib/api";
 // ISR: rebuild this page at most once per 60s (SCRUM-62, mirrors projects).
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: BLOG_META_TITLE,
   description: BLOG_META_DESCRIPTION,
-};
+  path: "/blog",
+});
 
 export default async function BlogPage() {
   const posts = await fetchPosts(50);

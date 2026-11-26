@@ -165,14 +165,14 @@
   --highlight-mint: #bdebc8;
   --rule-blue: #dce8f5;
   --margin-red: #f0a5a5;
-  --pen-red: #c0392b;
-  --pen-blue: #3b6fb6;
+  --pen-red: #bb3628;
+  --pen-blue: #3567a8;
   --pin-red: #e2574c;
   --sticky: #fff3a8;
   --sticky-sky: #d4ecff;
   --sticky-mint: #d7f2dd;
   --sticky-pink: #fdebf4;
-  --pin-green: #2e9e5b;
+  --pin-green: #2a8f52;
   --cork: #c99e6e;
   --cork-frame: #a97b4b;
   --paper-dot: #d9cfbd;
@@ -354,7 +354,20 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ink;
+  }
+  /* Global keyboard focus indicator: solid ink, >= 3:1 on every surface
+     (WCAG 1.4.11). Component classes (focus-visible:outline-*) override it. */
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  /* Dark / ink surfaces (code printouts, bands, ink pills): a light ring so the
+     indicator stays >= 3:1 where the ink default would vanish. */
+  .bg-code :focus-visible,
+  .bg-band :focus-visible,
+  .bg-ink :focus-visible {
+    outline-color: var(--code-ink);
   }
   body {
     @apply bg-background text-foreground;

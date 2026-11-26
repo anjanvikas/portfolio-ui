@@ -83,6 +83,7 @@ export function Pinboard({ projects }: { projects: ProjectCard[] }) {
                       pin={slot.pin}
                       tint={slot.tint}
                       offset={slot.offset}
+                      priority={index < 3}
                     />
                   </li>
                 );

@@ -14,9 +14,33 @@ function cssVar(name: string): string {
 export function Mermaid({ chart }: { chart: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const boxRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
+  // Only fetch the (large) mermaid chunk once the diagram is near the viewport,
+  // so it never competes with LCP/TBT on load (SCRUM-112 Lighthouse).
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
+    const el = boxRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!near) return;
     let cancelled = false;
     (async () => {
       try {
@@ -45,7 +69,7 @@ export function Mermaid({ chart }: { chart: string }) {
     return () => {
       cancelled = true;
     };
-  }, [chart, id]);
+  }, [chart, id, near]);
 
   if (error) {
     // Fall back to the raw source rather than an empty box.
@@ -57,7 +81,10 @@ export function Mermaid({ chart }: { chart: string }) {
   }
 
   return (
-    <div className="paper-graph mt-(--md-top) mb-(--rule) min-h-[180px] rounded-[6px] border-[1.5px] border-ink p-4 md:p-5">
+    <div
+      ref={boxRef}
+      className="paper-graph mt-(--md-top) mb-(--rule) min-h-[180px] rounded-[6px] border-[1.5px] border-ink p-4 md:p-5"
+    >
       <div
         ref={ref}
         className="flex justify-center overflow-x-auto [&_svg]:h-auto [&_svg]:max-w-full"

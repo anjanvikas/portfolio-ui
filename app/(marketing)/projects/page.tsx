@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { pageMetadata } from "@/lib/og";
 import { HomeSection } from "@/components/site/home/section";
 import { Highlight } from "@/components/site/parts/highlight";
 import { Pinboard } from "@/components/site/projects/pinboard";
@@ -14,11 +15,12 @@ import { withTilt } from "@/lib/tilt";
 // ISR: rebuild this page at most once per 60s (SCRUM-61 AC).
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Projects — Anjan Vikas Reddy",
   description:
     "Things I've shipped — developer tools, backend systems, and experiments.",
-};
+  path: "/projects",
+});
 
 export default async function ProjectsPage() {
   const projects = await fetchProjects(24);

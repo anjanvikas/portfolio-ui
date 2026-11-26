@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { pageMetadata } from "@/lib/og";
 import { Markdown } from "@/components/site/markdown/markdown";
 import { Polaroid } from "@/components/site/parts/polaroid";
 import { BACK_LABEL } from "@/components/site/projects/content";
@@ -25,10 +26,11 @@ export async function generateMetadata(
   const { slug } = await props.params;
   const project = await fetchProject(slug);
   if (!project) return { title: "Project not found" };
-  return {
+  return pageMetadata({
     title: `${project.title} — Anjan Vikas Reddy`,
     description: project.summary || project.tagline,
-  };
+    path: `/projects/${project.slug}`,
+  });
 }
 
 export default async function ProjectDetailPage(

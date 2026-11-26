@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+
+import { defaultOGImage } from "@/lib/og";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -34,10 +36,7 @@ export async function generateMetadata(
   // Per-post OG image is generated at publish (SCRUM-69). Fall back to the
   // site-wide homepage card when a post's image isn't ready (e.g. generation
   // failed at publish and the lazy /og-image regen hasn't been hit yet).
-  const ogImage =
-    post.og_image_url ||
-    process.env.NEXT_PUBLIC_HOMEPAGE_OG_URL ||
-    "/og-home.png";
+  const ogImage = post.og_image_url || defaultOGImage();
 
   return {
     title,

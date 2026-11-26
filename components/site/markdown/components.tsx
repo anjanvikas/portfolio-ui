@@ -245,7 +245,7 @@ export function buildComponents(density: Density): Components {
               alt={alt ?? ""}
               width={1600}
               height={900}
-              sizes="(min-width: 768px) 680px, 100vw"
+              sizes="(min-width: 768px) 680px, calc(100vw - 48px)"
               className={imgClassName}
             />
           ) : (

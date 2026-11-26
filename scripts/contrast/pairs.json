@@ -1,0 +1,316 @@
+{
+  "text": [
+    {
+      "fg": "ink",
+      "bg": "paper",
+      "alpha": 1,
+      "where": "global body, headings on desk"
+    },
+    {
+      "fg": "ink",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "nav, cards, post sheet, forms"
+    },
+    {
+      "fg": "ink-body",
+      "bg": "paper",
+      "alpha": 1,
+      "where": "markdown.tsx, testimonials-strip.tsx"
+    },
+    {
+      "fg": "ink-body",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "contact-form.tsx, inside-cover.tsx"
+    },
+    {
+      "fg": "pencil",
+      "bg": "paper",
+      "alpha": 1,
+      "where": "blog/page.tsx, projects/page.tsx, hand captions"
+    },
+    {
+      "fg": "pencil",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "pinned-project-card.tsx, post-index-card.tsx, contact-form.tsx labels"
+    },
+    {
+      "fg": "pencil",
+      "bg": "sticky",
+      "alpha": 1,
+      "where": "markdown callout label (plain/important)"
+    },
+    {
+      "fg": "pencil",
+      "bg": "sticky-sky",
+      "alpha": 1,
+      "where": "markdown callout label (note)"
+    },
+    {
+      "fg": "pencil",
+      "bg": "sticky-mint",
+      "alpha": 1,
+      "where": "markdown callout label (tip)"
+    },
+    {
+      "fg": "pencil",
+      "bg": "sticky-pink",
+      "alpha": 1,
+      "where": "markdown callout label (warning), series-shelf.tsx"
+    },
+    {
+      "fg": "ink",
+      "bg": "sticky",
+      "alpha": 1,
+      "where": "sticky-note.tsx, looking-for.tsx"
+    },
+    {
+      "fg": "ink",
+      "bg": "sticky-sky",
+      "alpha": 1,
+      "where": "sticky-note.tsx"
+    },
+    {
+      "fg": "ink",
+      "bg": "sticky-mint",
+      "alpha": 1,
+      "where": "sticky-note.tsx"
+    },
+    {
+      "fg": "ink",
+      "bg": "sticky-pink",
+      "alpha": 1,
+      "where": "sticky-note.tsx, series-card.tsx"
+    },
+    {
+      "fg": "ink",
+      "bg": "sticky",
+      "alpha": 0.8,
+      "where": "components/site/home/beliefs.tsx body (text-ink/80)"
+    },
+    {
+      "fg": "ink",
+      "bg": "sticky-sky",
+      "alpha": 0.8,
+      "where": "components/site/home/beliefs.tsx body (text-ink/80)"
+    },
+    {
+      "fg": "ink",
+      "bg": "sticky-pink",
+      "alpha": 0.8,
+      "where": "components/site/home/beliefs.tsx body (text-ink/80)"
+    },
+    {
+      "fg": "ink",
+      "bg": "sticky-mint",
+      "alpha": 0.8,
+      "where": "components/site/home/beliefs.tsx body (text-ink/80)"
+    },
+    {
+      "fg": "ink",
+      "bg": "highlight-yellow",
+      "alpha": 1,
+      "where": "highlight.tsx, pill-button, stamp, cycling word"
+    },
+    {
+      "fg": "ink",
+      "bg": "highlight-sky",
+      "alpha": 1,
+      "where": "markdown table head, nav tab, sticker"
+    },
+    {
+      "fg": "ink",
+      "bg": "highlight-pink",
+      "alpha": 1,
+      "where": "nav tab, sticker"
+    },
+    {
+      "fg": "ink",
+      "bg": "highlight-mint",
+      "alpha": 1,
+      "where": "nav tab, sticker, experience-timeline.tsx"
+    },
+    {
+      "fg": "ink",
+      "bg": "cork",
+      "alpha": 1,
+      "where": "pinboard empty state (paper-cork)"
+    },
+    {
+      "fg": "pen-red",
+      "bg": "paper",
+      "alpha": 1,
+      "where": "markdown links/footnotes on desk"
+    },
+    {
+      "fg": "pen-red",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "contact-form.tsx errors, markdown links/footnote sup"
+    },
+    {
+      "fg": "pen-blue",
+      "bg": "paper",
+      "alpha": 1,
+      "where": "markdown link hover"
+    },
+    {
+      "fg": "pen-blue",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "markdown link hover"
+    },
+    {
+      "fg": "pen-blue",
+      "bg": "sticky",
+      "alpha": 1,
+      "where": "markdown link hover inside callouts"
+    },
+    {
+      "fg": "pen-blue",
+      "bg": "sticky-sky",
+      "alpha": 1,
+      "where": "markdown link hover inside callouts"
+    },
+    {
+      "fg": "pen-blue",
+      "bg": "sticky-mint",
+      "alpha": 1,
+      "where": "markdown link hover inside callouts"
+    },
+    {
+      "fg": "pen-blue",
+      "bg": "sticky-pink",
+      "alpha": 1,
+      "where": "markdown link hover inside callouts"
+    },
+    {
+      "fg": "pen-red",
+      "bg": "sticky",
+      "alpha": 1,
+      "where": "markdown links inside callouts"
+    },
+    {
+      "fg": "pen-red",
+      "bg": "sticky-sky",
+      "alpha": 1,
+      "where": "markdown links inside callouts"
+    },
+    {
+      "fg": "pen-red",
+      "bg": "sticky-mint",
+      "alpha": 1,
+      "where": "markdown links inside callouts"
+    },
+    {
+      "fg": "pen-red",
+      "bg": "sticky-pink",
+      "alpha": 1,
+      "where": "markdown links inside callouts"
+    },
+    {
+      "fg": "pin-green",
+      "bg": "sticky-pink",
+      "alpha": 1,
+      "where": "looking-for.tsx check icon (non-text, see nonText)",
+      "skip": true
+    },
+    {
+      "fg": "code-ink",
+      "bg": "code",
+      "alpha": 1,
+      "where": "code-block.tsx"
+    },
+    {
+      "fg": "code-comment",
+      "bg": "code",
+      "alpha": 1,
+      "where": "hljs comment"
+    },
+    {
+      "fg": "code-keyword",
+      "bg": "code",
+      "alpha": 1,
+      "where": "hljs keyword"
+    },
+    {
+      "fg": "code-string",
+      "bg": "code",
+      "alpha": 1,
+      "where": "hljs string"
+    },
+    {
+      "fg": "code-number",
+      "bg": "code",
+      "alpha": 1,
+      "where": "hljs number"
+    },
+    {
+      "fg": "code-title",
+      "bg": "code",
+      "alpha": 1,
+      "where": "hljs title"
+    },
+    {
+      "fg": "highlight-yellow",
+      "bg": "band",
+      "alpha": 1,
+      "where": "site-footer.tsx"
+    },
+    {
+      "fg": "band-foreground",
+      "bg": "band",
+      "alpha": 1,
+      "where": "site-footer.tsx"
+    },
+    {
+      "fg": "sheet",
+      "bg": "ink",
+      "alpha": 1,
+      "where": "pill-button.tsx, say-hi.tsx, series-card.tsx, marketing layout skip link"
+    }
+  ],
+  "nonText": [
+    {
+      "fg": "ink",
+      "bg": "paper",
+      "alpha": 1,
+      "where": "focus outline, borders on desk"
+    },
+    {
+      "fg": "ink",
+      "bg": "highlight-yellow",
+      "alpha": 0.25,
+      "bgOver": "sheet",
+      "where": "contact field focus tint + ink outline (outline sits on sheet)"
+    },
+    {
+      "fg": "pencil",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "input underline / placeholder"
+    },
+    {
+      "fg": "pin-green",
+      "bg": "sticky-pink",
+      "alpha": 1,
+      "where": "looking-for.tsx check icon"
+    },
+    {
+      "fg": "pen-red",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "error accents"
+    }
+  ],
+  "info": [
+    {
+      "fg": "accent-2",
+      "bg": "sheet",
+      "alpha": 1,
+      "where": "admin only (deprecated alias of pen-red); informational"
+    }
+  ]
+}
